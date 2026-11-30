@@ -41,6 +41,11 @@
   .prop-row span:first-child { color: #64748b; }
   .prop-row span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
   .sel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .floor-box { display: flex; flex-direction: column; gap: 7px; }
+  .floor-box select { width: 100%; padding: 7px 8px; }
+  .floor-alpha-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #64748b; }
+  .floor-alpha-row input[type="range"] { flex: 1; width: auto; }
+  .floor-alpha-row span:last-child { min-width: 34px; text-align: right; font-weight: 600; color: inherit; }
   .mat-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
   .mat-swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
   .mat-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -49,7 +54,7 @@
   .sq { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
   .mob-views { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 
-  /* Быстрая плашка выбранной детали (особенно удобно на телефоне) */
+  /* Быстрая плашка выбранной детали (удобно на телефоне) */
   .quick-pill { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(90px); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); padding: 8px 10px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); border: 1px solid rgba(0,0,0,0.08); z-index: 18; opacity: 0; pointer-events: none; transition: transform 0.2s ease, opacity 0.2s ease; }
   body.dark .quick-pill { background: rgba(26,31,42,0.96); border-color: rgba(255,255,255,0.1); }
   .quick-pill.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
@@ -82,7 +87,7 @@
     .group-tools .slider-wrap { flex-shrink: 0; }
     .hint { display: none; }
     .quick-pill { bottom: calc(64px + env(safe-area-inset-bottom)); }
-    .sidebar { top: auto; left: 8px; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); width: auto; max-height: 54dvh; border-radius: 16px; padding: 12px 14px 16px; }
+    .sidebar { top: auto; left: 8px; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); width: auto; max-height: 56dvh; border-radius: 16px; padding: 12px 14px 16px; }
     .sidebar.collapsed { transform: translateY(130%); }
     .sb-head { display: flex; }
     .mob-views { display: flex; }
@@ -124,7 +129,7 @@
     <button id="btn-holes" class="active">Отверстия (<span id="holes-cnt">0</span>)</button>
     <button id="btn-cuts" class="active">Пазы (<span id="cuts-cnt">0</span>)</button>
     <button id="btn-edges" class="active">Рёбра</button>
-    <button id="btn-notes" class="active">Надписи (<span id="notes-cnt">0</span>)</button>
+    <button id="btn-notes" class="active">Обозначения (<span id="notes-cnt">0</span>)</button>
     <button id="btn-theme">Фон</button>
   </div>
 
@@ -167,6 +172,22 @@
   </div>
   <div style="margin-top:8px;">
     <button id="btn-show-all" style="width:100%;">Показать скрытые (<span id="hidden-cnt">0</span>)</button>
+  </div>
+  <div class="sec-title">Пол</div>
+  <div class="floor-box">
+    <select id="floor-style" title="Покрытие пола">
+      <option value="grid">Сетка (стандарт)</option>
+      <option value="lam_light">Ламинат светлый (дуб)</option>
+      <option value="lam_dark">Ламинат тёмный (орех)</option>
+      <option value="tile_light">Плитка светлая</option>
+      <option value="tile_dark">Плитка тёмная (графит)</option>
+      <option value="none">Без пола</option>
+    </select>
+    <div class="floor-alpha-row">
+      <span>Непрозрачность</span>
+      <input type="range" id="floor-alpha" min="0" max="100" value="100">
+      <span id="floor-alpha-val">100%</span>
+    </div>
   </div>
   <div class="sec-title">Материалы проекта</div>
   <div id="mat-list"></div>
@@ -976,11 +997,130 @@
 
     document.getElementById("mdl-dims").textContent = Math.round(size.x) + " × " + Math.round(size.y) + " × " + Math.round(size.z) + " мм";
 
+    // --- Пол: сетка, ламинат, плитка + прозрачность ---
     var maxDim = Math.max(size.x, size.y, size.z, 500);
     var gridSize = Math.ceil((maxDim * 2.2) / 500) * 500;
     var grid = new THREE.GridHelper(gridSize, Math.round(gridSize / 100), 0x94a3b8, 0xcbd5e1);
     grid.position.y = -0.5;
     scene.add(grid);
+
+    var floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.04, transparent: true, opacity: 1, side: THREE.DoubleSide });
+    var floorGeo = new THREE.PlaneGeometry(gridSize, gridSize);
+    floorGeo.rotateX(-Math.PI / 2);
+    var floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.position.y = -0.7;
+    floorMesh.visible = false;
+    scene.add(floorMesh);
+
+    var floorTexCache = {};
+    function makeFloorTexture(style) {
+      if (floorTexCache[style]) return floorTexCache[style];
+      var sz = 512;
+      var cv = document.createElement("canvas");
+      cv.width = sz; cv.height = sz;
+      var ctx = cv.getContext("2d");
+      var seed = style === "lam_dark" ? 421 : (style === "tile_dark" ? 887 : 2026);
+      function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+      if (style === "lam_light" || style === "lam_dark") {
+        var baseRgb = style === "lam_light" ? [204, 174, 136] : [116, 84, 58];
+        var seamCol = style === "lam_light" ? "rgba(85,60,35,0.38)" : "rgba(30,18,10,0.52)";
+        var rows = 6, rowH = sz / rows;
+        for (var r = 0; r < rows; r++) {
+          var y0 = r * rowH;
+          var jointX = Math.floor(((r * 0.37 + 0.15) % 1) * sz);
+          var segs = [[0, jointX], [jointX, sz]];
+          for (var si = 0; si < segs.length; si++) {
+            var x0 = segs[si][0], x1 = segs[si][1], w = x1 - x0;
+            if (w <= 0) continue;
+            var d = Math.round((rnd() - 0.5) * 18);
+            ctx.fillStyle = "rgb(" + Math.max(0, Math.min(255, baseRgb[0] + d)) + "," + Math.max(0, Math.min(255, baseRgb[1] + d)) + "," + Math.max(0, Math.min(255, baseRgb[2] + d)) + ")";
+            ctx.fillRect(x0, y0, w, rowH);
+            for (var g = 0; g < 16; g++) {
+              var gy = y0 + rnd() * rowH;
+              ctx.strokeStyle = rnd() > 0.4 ? "rgba(40,22,8,0.075)" : "rgba(255,240,220,0.06)";
+              ctx.lineWidth = 0.8 + rnd() * 1.4;
+              ctx.beginPath();
+              ctx.moveTo(x0, gy);
+              ctx.bezierCurveTo(x0 + w * 0.33, gy + (rnd() - 0.5) * 4, x0 + w * 0.66, gy + (rnd() - 0.5) * 4, x1, gy);
+              ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = seamCol;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(sz, y0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(jointX, y0); ctx.lineTo(jointX, y0 + rowH); ctx.stroke();
+        }
+      } else {
+        var isDark = (style === "tile_dark");
+        var tBase = isDark ? [92, 98, 108] : [224, 222, 216];
+        ctx.fillStyle = isDark ? "#3b404a" : "#b8b4aa";
+        ctx.fillRect(0, 0, sz, sz);
+        var cells = 2, gap = 3, cellSz = sz / cells;
+        for (var cy = 0; cy < cells; cy++) {
+          for (var cx = 0; cx < cells; cx++) {
+            var td = Math.round((rnd() - 0.5) * 8);
+            var tx = cx * cellSz + gap * 0.5, ty = cy * cellSz + gap * 0.5, tw = cellSz - gap;
+            ctx.fillStyle = "rgb(" + (tBase[0] + td) + "," + (tBase[1] + td) + "," + (tBase[2] + td) + ")";
+            ctx.fillRect(tx, ty, tw, tw);
+            for (var sp = 0; sp < 140; sp++) {
+              ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.045)";
+              ctx.fillRect(tx + rnd() * tw, ty + rnd() * tw, 2 + rnd() * 6, 2 + rnd() * 6);
+            }
+          }
+        }
+      }
+
+      var tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = maxAniso;
+      var rep = Math.max(1, gridSize / 1200);
+      tex.repeat.set(rep, rep);
+      floorTexCache[style] = tex;
+      return tex;
+    }
+
+    var floorStyle = "grid";
+    var floorAlpha = 100;
+
+    function setGridOpacity(op) {
+      var mats = Array.isArray(grid.material) ? grid.material : [grid.material];
+      mats.forEach(function (gm) {
+        gm.transparent = true;
+        gm.opacity = op;
+        gm.depthWrite = false;
+        gm.needsUpdate = true;
+      });
+    }
+
+    function applyFloor() {
+      var op = Math.max(0, Math.min(1, floorAlpha / 100));
+      var fSel = document.getElementById("floor-style");
+      var fRng = document.getElementById("floor-alpha");
+      var fVal = document.getElementById("floor-alpha-val");
+      if (fSel) fSel.value = floorStyle;
+      if (fRng) fRng.value = floorAlpha;
+      if (fVal) fVal.textContent = Math.round(floorAlpha) + "%";
+
+      if (floorStyle === "none" || op <= 0.005) {
+        grid.visible = false;
+        floorMesh.visible = false;
+      } else if (floorStyle === "grid") {
+        grid.visible = true;
+        floorMesh.visible = false;
+        setGridOpacity(op);
+      } else {
+        grid.visible = false;
+        floorMesh.visible = true;
+        floorMat.map = makeFloorTexture(floorStyle);
+        floorMat.roughness = (floorStyle === "tile_light" || floorStyle === "tile_dark") ? 0.35 : 0.62;
+        floorMat.opacity = op;
+        floorMat.transparent = op < 0.995;
+        floorMat.depthWrite = op >= 0.995;
+        floorMat.needsUpdate = true;
+      }
+    }
 
     var targetY = size.y * 0.48;
     function getCamDist() {
@@ -1007,6 +1147,7 @@
       sb.classList.toggle("collapsed", !open);
       document.getElementById("btn-panel").classList.toggle("active", open);
       document.getElementById("btn-panel-mob").classList.toggle("active", open);
+      if (open) document.getElementById("quick-pill").classList.remove("show");
     }
 
     function updateResponsiveUi() {
@@ -1082,7 +1223,7 @@
       allEdges.forEach(function (e) { e.visible = showEdges; });
       document.getElementById("btn-notes").classList.toggle("active", showNotes);
       notesGroup.visible = showNotes;
-      applyTheme(); applyXray(); updateVisibility(); updateOpenAllBtn();
+      applyTheme(); applyFloor(); applyXray(); updateVisibility(); updateOpenAllBtn();
     }
 
     document.getElementById("btn-open-facades").addEventListener("click", function () {
@@ -1100,6 +1241,8 @@
     document.getElementById("btn-cuts").addEventListener("click", function () { showCuts = !showCuts; syncUiButtons(); });
     document.getElementById("btn-edges").addEventListener("click", function () { showEdges = !showEdges; syncUiButtons(); });
     document.getElementById("btn-notes").addEventListener("click", function () { showNotes = !showNotes; syncUiButtons(); });
+    document.getElementById("floor-style").addEventListener("change", function () { floorStyle = this.value; applyFloor(); });
+    document.getElementById("floor-alpha").addEventListener("input", function () { floorAlpha = Number(this.value); applyFloor(); });
     document.getElementById("btn-theme").addEventListener("click", function () { darkTheme = !darkTheme; applyTheme(); });
     document.getElementById("btn-panel").addEventListener("click", function () { setSidebarOpen(document.getElementById("sidebar").classList.contains("collapsed")); });
     document.getElementById("btn-panel-mob").addEventListener("click", function () { setSidebarOpen(document.getElementById("sidebar").classList.contains("collapsed")); });
@@ -1215,7 +1358,6 @@
         selectedMesh.material = selMat;
         showSelectedInfo(selectedMesh);
 
-        // Двойной тап на смартфоне / планшете открывает фасад, купе или ящик
         if (e.pointerType === "touch") {
           var now = Date.now();
           if (lastTap.mesh === hit && (now - lastTap.time) < 360 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 38) {
@@ -1242,7 +1384,7 @@
     document.getElementById("qp-close").addEventListener("click", clearSelection);
     document.getElementById("btn-show-all").addEventListener("click", function () { allMeshes.forEach(function (m) { m.userData.manualHidden = false; }); updateVisibility(); });
 
-    // Применяем сохранённый автором вид (цвета, скрытые детали, открывание, камеру)
+    // Применяем сохранённый автором вид (цвета, пол, скрытые детали, открывание, камеру)
     var st = MODEL_DATA.savedState;
     if (st) {
       if (st.matColors && st.matColors.length) {
@@ -1270,6 +1412,8 @@
         showCuts = (st.ui.showCuts !== false);
         showEdges = (st.ui.showEdges !== false);
         showNotes = (st.ui.showNotes !== false);
+        if (st.ui.floorStyle) floorStyle = st.ui.floorStyle;
+        if (typeof st.ui.floorAlpha === "number") floorAlpha = st.ui.floorAlpha;
         darkTheme = !!st.ui.darkTheme;
         xrayMode = !!st.ui.xrayMode;
         if (typeof st.ui.xrayAlpha === "number") document.getElementById("xray-alpha").value = st.ui.xrayAlpha;
@@ -1286,8 +1430,8 @@
         controls.target.copy(tVec);
         controls.update();
       }
-      syncUiButtons();
     }
+    syncUiButtons();
 
     function onResize() {
       camera.aspect = window.innerWidth / window.innerHeight;
