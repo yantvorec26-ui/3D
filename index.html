@@ -1528,7 +1528,7 @@
         holeBlockIds.push(h.bk || 0);
         holeOwnerMesh.push(null);
 
-        if (h.d >= 20) col.setHex(0x2563eb);
+        if (h.d >= 25) col.setHex(0x2563eb);
         else if (h.d >= 10) col.setHex(0xea580c);
         else if (h.d >= 4.5) col.setHex(0xdc2626);
         else col.setHex(0x475569);
@@ -1616,7 +1616,7 @@
     function getFacadeCupHoles(frame) {
       var cups = [];
       for (var hi = 0; hi < holeCenters.length; hi++) {
-        if (holeDiams[hi] < 22 || holeDiams[hi] > 44) continue;
+        if (holeDiams[hi] < 25 || holeDiams[hi] > 44) continue;
         var hc = holeCenters[hi];
         var pN = hc.dot(frame.nAxis);
         var pU = hc.dot(frame.sideAxis);
