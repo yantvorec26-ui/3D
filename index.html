@@ -372,6 +372,11 @@
     dir1.shadow.normalBias = 2.5;
     scene.add(dir1);
     scene.add(dir1.target);
+	var dir1Fill = new THREE.DirectionalLight(0xffffff, 0);
+    dir1Fill.position.copy(dir1.position);
+    dir1Fill.castShadow = false;
+    dir1Fill.target = dir1.target;
+    scene.add(dir1Fill);
     var dir2 = new THREE.DirectionalLight(0xdbeafe, 0.24);
     dir2.position.set(-2500, 1500, -2500);
     scene.add(dir2);
@@ -2647,14 +2652,19 @@
       var rad = (lightAngle * Math.PI) / 180;
       var lDist = shExtent * 2.1;
       dir1.position.set(Math.sin(rad) * lDist, targetY + shExtent * 1.65, Math.cos(rad) * lDist);
-      dir2.position.set(-Math.sin(rad) * lDist * 0.85, targetY + shExtent * 0.6, -Math.cos(rad) * lDist * 0.85);
+        dir1Fill.position.copy(dir1.position);
+        dir2.position.set(-Math.sin(rad) * lDist * 0.85, targetY + shExtent * 0.6, -Math.cos(rad) * lDist * 0.85);
 
-      hemiLight.intensity = b * (0.94 - s * 0.30);
-      dir1.intensity = sun * (0.68 + s * 0.42);
-      dir2.intensity = b * (0.28 - s * 0.14);
-      var hasShadows = !drawingMode && shadowsEnabled && shadowStr > 0 && sun > 0.02;
-      dir1.castShadow = hasShadows;
-      renderer.shadowMap.enabled = hasShadows;
+        var hasShadows = !drawingMode && shadowsEnabled && shadowStr > 0 && sun > 0.02;
+        var k = hasShadows ? Math.pow(s, 1.4) : 0;
+        var sunTotal = sun * (0.68 + k * 0.42);
+        hemiLight.intensity = b * (0.94 - k * 0.30);
+        dir1.intensity = sunTotal * k;
+        dir1Fill.intensity = sunTotal * (1 - k);
+        dir2.intensity = b * (0.28 - k * 0.14);
+        dir1.castShadow = hasShadows;
+        renderer.shadowMap.enabled = hasShadows;
+      
 
       var lb = document.getElementById("light-bright");
       var lbv = document.getElementById("light-bright-val");
