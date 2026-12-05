@@ -8,8 +8,10 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; background: #eef1f5; color: #1e2430; user-select: none; touch-action: none; }
   body.dark { background: #141820; color: #e6ebf2; }
+  body.drawing { background: #ffffff; color: #1e2430; }
   #canvas-wrap { position: fixed; inset: 0; }
-  .topbar { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; z-index: 10; }
+  .topbar { position: fixed; top: 10px; left: 10px; right: 328px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; z-index: 20; transition: right 0.2s; }
+  .topbar.full-w { right: 10px; }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); padding: 5px 7px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.07); pointer-events: auto; max-width: 100%; }
   body.dark .group { background: rgba(26,31,42,0.9); border-color: rgba(255,255,255,0.08); box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
   .brand { font-weight: 800; font-size: 12px; color: #1d4ed8; letter-spacing: 0.02em; padding: 0 4px 0 6px; white-space: nowrap; }
@@ -22,11 +24,15 @@
   button:hover, select:hover { border-color: #3b82f6; color: #2563eb; }
   body.dark button:hover, body.dark select:hover { border-color: #60a5fa; color: #93c5fd; }
   button.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.btn-isolate { width: 100%; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  button.btn-isolate:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+  body.dark button.btn-isolate { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
+  body.dark button.btn-isolate:hover { background: #2563eb; color: #fff; }
   button.mini-btn { padding: 4px 8px; font-size: 11px; }
   .slider-wrap { display: none; align-items: center; gap: 6px; padding: 0 4px; font-size: 11px; }
   .slider-wrap.show { display: flex; }
   input[type="range"] { width: 76px; accent-color: #2563eb; cursor: pointer; }
-  .sidebar { position: fixed; top: 68px; right: 10px; width: 306px; max-height: calc(100vh - 82px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 12; font-size: 12px; transition: transform 0.2s; touch-action: pan-y; }
+  .sidebar { position: fixed; top: 10px; right: 10px; width: 306px; max-height: calc(100vh - 20px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 15; font-size: 12px; transition: transform 0.2s; touch-action: pan-y; }
   body.dark .sidebar { background: rgba(26,31,42,0.94); border-color: rgba(255,255,255,0.08); }
   .sidebar.collapsed { transform: translateX(340px); }
   .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin: 12px 0 6px; }
@@ -65,7 +71,7 @@
   .overlay h2 { font-size: 17px; font-weight: 700; }
   .overlay p { font-size: 13px; color: #5b6577; max-width: 420px; line-height: 1.5; }
   @media (max-width: 820px) {
-    .topbar { top: 6px; left: 6px; right: 6px; gap: 4px; }
+    .topbar, .topbar.full-w { top: 6px; left: 6px; right: 6px; gap: 4px; }
     .group { padding: 4px 5px; gap: 4px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
     .group::-webkit-scrollbar { display: none; }
     button, select { font-size: 11px; padding: 5px 8px; }
@@ -103,6 +109,7 @@
       <input type="range" id="xray-alpha" min="10" max="80" value="28">
       <span id="xray-val">28%</span>
     </div>
+    <button id="btn-drawing" title="Режим чертежа (белый лист, чёткие видимые и мягкие скрытые линии)">Чертёж</button>
     <button id="btn-holes" class="active" title="Показать или скрыть отверстия присадки">Отверстия (<span id="holes-cnt">0</span>)</button>
     <button id="btn-hw" class="active" title="Показать или скрыть установленную фурнитуру">Фурнитура (<span id="hw-cnt">0</span>)</button>
     <button id="btn-cuts" class="active" title="Показать или скрыть пазы и четверти корпуса">Пазы (<span id="cuts-cnt">0</span>)</button>
@@ -143,6 +150,7 @@
     <button id="btn-hide-sel">Скрыть деталь</button>
     <button id="btn-toggle-fac">Это фасад</button>
     <button id="btn-toggle-bp">Задн. стенка</button>
+    <button id="btn-isolate-blk" class="btn-isolate" style="display:none;">Выделить весь блок и скрыть остальное</button>
   </div>
   <div style="margin-top:8px;display:flex;gap:6px;">
     <button id="btn-show-all" style="flex:1;">Показать скрытые (<span id="hidden-cnt">0</span>)</button>
@@ -196,8 +204,8 @@
     </div>
     <div class="ctrl-row">
       <button id="btn-shadows" class="mini-btn active" style="min-width:82px;">Тени: Вкл</button>
-      <input type="range" id="shadow-str" min="0" max="100" value="40">
-      <span class="val-lbl" id="shadow-str-val">40%</span>
+      <input type="range" id="shadow-str" min="0" max="100" value="16">
+      <span class="val-lbl" id="shadow-str-val">16%</span>
     </div>
   </div>
   <div class="sec-title">Материалы проекта</div>
@@ -691,7 +699,13 @@
     }
     // --- КОНЕЦ ЧАСТИ 1 ИЗ 3 (нажмите Enter и вставьте Часть 2) ---
 	// --- НАЧАЛО ЧАСТИ 2 ИЗ 3 ---
+    // --- Материалы контуров, режима «Чертёж» (как в Базисе), фурнитуры и пазов ---
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
+    var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
+    var drawEdgeVisMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: false, opacity: 1.0, depthTest: true });
+    var drawEdgeHidMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false });
+    var drawHwFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
+    var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
     var millEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
     var hwEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.88 });
     function makeHwMat(hex) {
@@ -737,13 +751,24 @@
     rootGroup.add(hwGroup);
     var staticEdgesGroup = new THREE.Group();
     rootGroup.add(staticEdgesGroup);
+    var staticHiddenEdgesGroup = new THREE.Group();
+    staticHiddenEdgesGroup.visible = false;
+    rootGroup.add(staticHiddenEdgesGroup);
 
     var allMeshes = [];
     var meshByDataIdx = {};
     var dynamicEdges = [];
+    var dynamicHiddenEdges = [];
+    var allMillPlanes = [];
     var allCutMeshes = [];
     var allHwObjects = [];
-    var staticHwBatchGroup = null;
+    var staticHwByBlock = {};
+    var allHwMeshesForStyle = [];
+    var allHwLinesForStyle = [];
+
+    var drawingMode = false;
+    var isolatedBlockId = 0;
+    var blocksList = MODEL_DATA.blocks || [""];
 
     function polygonArea(pts) {
       var a = 0;
@@ -1079,10 +1104,12 @@
             var dMesh = new THREE.Mesh(new THREE.CircleGeometry(rOut, 24), baseMat.userData.millMat);
             dMesh.position.set(cx, cy, faceZC + zSignC * 0.16);
             millGroup.add(dMesh);
+            allMillPlanes.push(dMesh);
             if (rOut >= 5) {
               var diMesh = new THREE.Mesh(new THREE.CircleGeometry(rOut * 0.72, 24), baseMat.userData.millDeepMat);
               diMesh.position.set(cx, cy, faceZC + zSignC * 0.22);
               millGroup.add(diMesh);
+              allMillPlanes.push(diMesh);
             }
             pushCircleLine(linePos, cx, cy, rOut, faceZC + zSignC * 0.27);
             if (rOut >= 8) pushCircleLine(linePos, cx, cy, rOut * 0.72, faceZC + zSignC * 0.27);
@@ -1090,6 +1117,7 @@
             var rgMesh = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 28), baseMat.userData.millMat);
             rgMesh.position.set(cx, cy, faceZC + zSignC * 0.16);
             millGroup.add(rgMesh);
+            allMillPlanes.push(rgMesh);
             pushCircleLine(linePos, cx, cy, rOut, faceZC + zSignC * 0.27);
             pushCircleLine(linePos, cx, cy, rIn, faceZC + zSignC * 0.27);
           }
@@ -1114,12 +1142,14 @@
         outerMesh.position.set(mx, my, faceZ + zSign * 0.14);
         outerMesh.rotation.z = ang;
         millGroup.add(outerMesh);
+        allMillPlanes.push(outerMesh);
 
         if (w >= 4.5) {
           var innerMesh = new THREE.Mesh(new THREE.PlaneGeometry(segLen, w * 0.44), baseMat.userData.millDeepMat);
           innerMesh.position.set(mx, my, faceZ + zSign * 0.2);
           innerMesh.rotation.z = ang;
           millGroup.add(innerMesh);
+          allMillPlanes.push(innerMesh);
         }
 
         var ux = dx / segLen, uy = dy / segLen;
@@ -1162,6 +1192,8 @@
       var geo = buildGeometry(item, useHoriz);
       if (!geo) return;
       geo.computeBoundingBox();
+      var locCtr = new THREE.Vector3();
+      if (geo.boundingBox) geo.boundingBox.getCenter(locCtr);
 
       var baseMat = threeMats[item.mat] || threeMats[0];
       var mat = (useHoriz && baseMat && baseMat.userData.horizMat) ? baseMat.userData.horizMat : baseMat;
@@ -1233,20 +1265,25 @@
       if (rawN.lengthSq() < 1e-6) rawN.set(0, 0, 1);
       else rawN.normalize();
 
+      var blkId = item.bk || 0;
       mesh.userData = {
         meshIdx: dataIdx,
         name: item.n,
         geomType: item.t,
         matId: item.mat,
         origMat: mat,
+        localCenter: locCtr,
         edgePosArr: edgePosArr,
         ownEdge: null,
+        ownHidEdge: null,
         isFacade: !!item.f,
         isDrawerFront: !!item.drw,
         drawerGroup: item.dg || 0,
         isCoupeDoor: !!item.cp,
         coupeGroup: item.cg || 0,
         facadeGroup: item.fg || 0,
+        blockId: blkId,
+        blockName: (blkId > 0 && blocksList[blkId]) ? blocksList[blkId] : "",
         isBackPanel: !!item.bp,
         cutsCount: item.cuts ? item.cuts.length : 0,
         millCount: item.mill ? item.mill.length : 0,
@@ -1268,21 +1305,33 @@
 
     document.getElementById("cuts-cnt").textContent = allCutMeshes.length;
 
-    // --- Объединение контуров неподвижных панелей в 1 общий пакет отрисовки ---
+    // --- Объединение контуров неподвижных панелей (+ слой скрытых линий для режима «Чертёж») ---
     var staticEdgeLines = null;
+    var staticHiddenEdgeLines = null;
     function attachDynamicEdge(mesh) {
       if (!mesh || mesh.userData.ownEdge || !mesh.userData.edgePosArr) return;
       var eg = new THREE.BufferGeometry();
       eg.setAttribute("position", new THREE.BufferAttribute(mesh.userData.edgePosArr, 3));
-      var ls = new THREE.LineSegments(eg, edgeMat);
+      var ls = new THREE.LineSegments(eg, drawingMode ? drawEdgeVisMat : edgeMat);
+      ls.renderOrder = 2;
       mesh.add(ls);
       mesh.userData.ownEdge = ls;
       dynamicEdges.push(ls);
+      var lsHid = new THREE.LineSegments(eg, drawEdgeHidMat);
+      lsHid.renderOrder = 1;
+      lsHid.visible = drawingMode;
+      mesh.add(lsHid);
+      mesh.userData.ownHidEdge = lsHid;
+      dynamicHiddenEdges.push(lsHid);
     }
 
     function rebuildStaticEdges() {
       if (staticEdgeLines) {
         staticEdgesGroup.remove(staticEdgeLines);
+        if (staticHiddenEdgeLines) {
+          staticHiddenEdgesGroup.remove(staticHiddenEdgeLines);
+          staticHiddenEdgeLines = null;
+        }
         staticEdgeLines.geometry.dispose();
         staticEdgeLines = null;
       }
@@ -1316,8 +1365,12 @@
       }
       var g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(out, 3));
-      staticEdgeLines = new THREE.LineSegments(g, edgeMat);
+      staticEdgeLines = new THREE.LineSegments(g, drawingMode ? drawEdgeVisMat : edgeMat);
+      staticEdgeLines.renderOrder = 2;
       staticEdgesGroup.add(staticEdgeLines);
+      staticHiddenEdgeLines = new THREE.LineSegments(g, drawEdgeHidMat);
+      staticHiddenEdgeLines.renderOrder = 1;
+      staticHiddenEdgesGroup.add(staticHiddenEdgeLines);
     }
 
     // --- Построение визуальной фурнитуры в стиле чертежей Базиса ---
@@ -1425,6 +1478,7 @@
         drawerGroup: item.dg || 0,
         coupeGroup: item.cg || 0,
         facadeGroup: item.fg || 0,
+        blockId: item.bk || 0,
         ownerMesh: null,
         box: hBox,
         center: hCtr,
@@ -1442,6 +1496,7 @@
     var holeCenters = [];
     var holeDirs = [];
     var holeDiams = [];
+    var holeBlockIds = [];
     var holeOwnerMesh = [];
 
     if (MODEL_DATA.holes && MODEL_DATA.holes.length > 0) {
@@ -1470,6 +1525,7 @@
         holeCenters.push(dummyPos.clone());
         holeDirs.push(dir);
         holeDiams.push(h.d);
+        holeBlockIds.push(h.bk || 0);
         holeOwnerMesh.push(null);
 
         if (h.d >= 20) col.setHex(0x2563eb);
@@ -1602,7 +1658,6 @@
       });
     }
 
-    // Объединение составных/рамочных фасадов (профили + стекло + уплотнитель) в единый узел открывания
     function linkFacadeGroups() {
       var groups = {};
       allMeshes.forEach(function (m) {
@@ -2024,6 +2079,7 @@
       return rig;
     }
 
+    // Привязка ТОЛЬКО чашек петель и фасадных креплений к фасадам
     function attachHardwareToRigs() {
       if (allHwObjects.length === 0 || animRigs.length === 0) return;
       rootGroup.updateMatrixWorld(true);
@@ -2144,27 +2200,36 @@
       });
     }
 
-    // Объединение неподвижной фурнитуры в единые пакеты отрисовки
+    // Объединение неподвижной фурнитуры по блокам (быстрый рендер + чистое скрытие при изоляции блока)
     function batchStaticHardware() {
       if (allHwObjects.length === 0) return;
       rootGroup.updateMatrixWorld(true);
       var invRoot = invertMat4(rootGroup.matrixWorld);
       var relM = new THREE.Matrix4();
       var v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
-      var faceBuckets = {};
-      var edgeChunks = [];
-      var edgeTotal = 0;
+      var byBlock = {};
       var dynamicHw = [];
 
       for (var i = 0; i < allHwObjects.length; i++) {
         var ho = allHwObjects[i];
         if (ho.userData && ho.userData.ownerMesh) {
+          ho.traverse(function (ch) {
+            if (ch.isMesh) {
+              ch.userData.origHwMat = ch.material;
+              allHwMeshesForStyle.push(ch);
+            } else if (ch.isLineSegments || ch.type === "LineSegments") {
+              allHwLinesForStyle.push(ch);
+            }
+          });
           dynamicHw.push(ho);
           continue;
         }
+        var bk = (ho.userData && ho.userData.blockId) || 0;
+        if (!byBlock[bk]) byBlock[bk] = { faceBuckets: {}, edgeChunks: [], edgeTotal: 0 };
+        var blkRec = byBlock[bk];
         var kind = (ho.userData && ho.userData.hwKind) || "fastener";
-        if (!faceBuckets[kind]) faceBuckets[kind] = { chunks: [], total: 0 };
-        var bucket = faceBuckets[kind];
+        if (!blkRec.faceBuckets[kind]) blkRec.faceBuckets[kind] = { chunks: [], total: 0 };
+        var bucket = blkRec.faceBuckets[kind];
 
         ho.updateMatrixWorld(true);
         ho.traverse(function (ch) {
@@ -2207,43 +2272,54 @@
               v1.fromBufferAttribute(pos, li).applyMatrix4(relM);
               lOut[lo++] = v1.x; lOut[lo++] = v1.y; lOut[lo++] = v1.z;
             }
-            edgeChunks.push(lOut);
-            edgeTotal += lOut.length;
+            blkRec.edgeChunks.push(lOut);
+            blkRec.edgeTotal += lOut.length;
           }
         });
 
         hwGroup.remove(ho);
       }
 
-      staticHwBatchGroup = new THREE.Group();
-      Object.keys(faceBuckets).forEach(function (k) {
-        var bk = faceBuckets[k];
-        if (bk.total === 0) return;
-        var merged = new Float32Array(bk.total);
-        var offset = 0;
-        for (var ci = 0; ci < bk.chunks.length; ci++) {
-          merged.set(bk.chunks[ci], offset);
-          offset += bk.chunks[ci].length;
+      Object.keys(byBlock).forEach(function (bkKey) {
+        var blkRec = byBlock[bkKey];
+        var grp = new THREE.Group();
+        Object.keys(blkRec.faceBuckets).forEach(function (k) {
+          var bk = blkRec.faceBuckets[k];
+          if (bk.total === 0) return;
+          var merged = new Float32Array(bk.total);
+          var offset = 0;
+          for (var ci = 0; ci < bk.chunks.length; ci++) {
+            merged.set(bk.chunks[ci], offset);
+            offset += bk.chunks[ci].length;
+          }
+          var g = new THREE.BufferGeometry();
+          g.setAttribute("position", new THREE.BufferAttribute(merged, 3));
+          g.computeVertexNormals();
+          var fMat = hwFillMats[k] || hwFillMats.fastener;
+          var hmMesh = new THREE.Mesh(g, fMat);
+          hmMesh.userData.origHwMat = fMat;
+          allHwMeshesForStyle.push(hmMesh);
+          grp.add(hmMesh);
+        });
+
+        if (blkRec.edgeTotal > 0) {
+          var eMerged = new Float32Array(blkRec.edgeTotal);
+          var eOff = 0;
+          for (var ei = 0; ei < blkRec.edgeChunks.length; ei++) {
+            eMerged.set(blkRec.edgeChunks[ei], eOff);
+            eOff += blkRec.edgeChunks[ei].length;
+          }
+          var eg = new THREE.BufferGeometry();
+          eg.setAttribute("position", new THREE.BufferAttribute(eMerged, 3));
+          var hl = new THREE.LineSegments(eg, hwEdgeMat);
+          allHwLinesForStyle.push(hl);
+          grp.add(hl);
         }
-        var g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.BufferAttribute(merged, 3));
-        g.computeVertexNormals();
-        staticHwBatchGroup.add(new THREE.Mesh(g, hwFillMats[k] || hwFillMats.fastener));
+
+        hwGroup.add(grp);
+        staticHwByBlock[bkKey] = grp;
       });
 
-      if (edgeTotal > 0) {
-        var eMerged = new Float32Array(edgeTotal);
-        var eOff = 0;
-        for (var ei = 0; ei < edgeChunks.length; ei++) {
-          eMerged.set(edgeChunks[ei], eOff);
-          eOff += edgeChunks[ei].length;
-        }
-        var eg = new THREE.BufferGeometry();
-        eg.setAttribute("position", new THREE.BufferAttribute(eMerged, 3));
-        staticHwBatchGroup.add(new THREE.LineSegments(eg, hwEdgeMat));
-      }
-
-      hwGroup.add(staticHwBatchGroup);
       allHwObjects = dynamicHw;
     }
 
@@ -2394,7 +2470,7 @@
     floorMesh.visible = false;
     scene.add(floorMesh);
 
-    var shadowCatcherMat = new THREE.ShadowMaterial({ opacity: 0.16 });
+    var shadowCatcherMat = new THREE.ShadowMaterial({ opacity: 0.06 });
     var shadowCatcher = new THREE.Mesh(floorGeo, shadowCatcherMat);
     shadowCatcher.position.y = -0.45;
     shadowCatcher.receiveShadow = true;
@@ -2504,7 +2580,7 @@
     var sunPower = 55;
     var lightAngle = 40;
     var shadowsEnabled = true;
-    var shadowStr = 40;
+    var shadowStr = 16;
 
     var targetY = size.y * 0.48;
     var camDist = maxDim * 1.65;
@@ -2539,7 +2615,7 @@
 
       floorMesh.rotation.y = (floorRot * Math.PI) / 180;
 
-      if (floorStyle === "none" || op <= 0.005) {
+      if (drawingMode || floorStyle === "none" || op <= 0.005) {
         grid.visible = false;
         floorMesh.visible = false;
         shadowCatcher.visible = false;
@@ -2576,7 +2652,7 @@
       hemiLight.intensity = b * (0.94 - s * 0.30);
       dir1.intensity = sun * (0.68 + s * 0.42);
       dir2.intensity = b * (0.28 - s * 0.14);
-      var hasShadows = shadowsEnabled && shadowStr > 0 && sun > 0.02;
+      var hasShadows = !drawingMode && shadowsEnabled && shadowStr > 0 && sun > 0.02;
       dir1.castShadow = hasShadows;
       renderer.shadowMap.enabled = hasShadows;
 
@@ -2628,6 +2704,35 @@
     var darkTheme = false;
     var selectedMesh = null;
 
+    var _sortCenter = new THREE.Vector3();
+    var _sortList = [];
+    function sortTransparentMeshes() {
+      if (!xrayMode || drawingMode) return;
+      rootGroup.updateMatrixWorld(true);
+      _sortList.length = 0;
+      for (var i = 0; i < allMeshes.length; i++) {
+        var m = allMeshes[i];
+        if (!m.visible) continue;
+        _sortCenter.copy(m.userData.localCenter).applyMatrix4(m.matrixWorld);
+        _sortList.push({ m: m, d: camera.position.distanceToSquared(_sortCenter) });
+      }
+      _sortList.sort(function (a, b) { return b.d - a.d; });
+      for (var j = 0; j < _sortList.length; j++) {
+        _sortList[j].m.renderOrder = 10 + j;
+      }
+      dimsGroup.children.forEach(function (ch) { if (ch.isSprite) ch.renderOrder = 10000; });
+    }
+
+    function updateStaticHolesVisibility() {
+      if (!holesMesh) return;
+      for (var hi = 0; hi < holeBaseMats.length; hi++) {
+        if (holeOwnerMesh[hi]) continue;
+        var vis = (isolatedBlockId === 0) || (holeBlockIds[hi] === isolatedBlockId);
+        holesMesh.setMatrixAt(hi, vis ? holeBaseMats[hi] : _zeroMat);
+      }
+      holesMesh.instanceMatrix.needsUpdate = true;
+    }
+
     function updateOpenAllBtn() {
       var anyOpen = animRigs.some(function (r) { return r.mesh.userData.isFacade && r.targetOpen > 0.5; });
       allFacadesOpened = anyOpen;
@@ -2647,17 +2752,29 @@
         m.visible = vis;
       });
       rebuildStaticEdges();
-      staticEdgesGroup.visible = showEdges;
-      dynamicEdges.forEach(function (e) { e.visible = showEdges; });
+      staticEdgesGroup.visible = drawingMode ? true : showEdges;
+      staticHiddenEdgesGroup.visible = drawingMode;
+      dynamicEdges.forEach(function (e) {
+        e.material = drawingMode ? drawEdgeVisMat : edgeMat;
+        e.visible = drawingMode ? true : showEdges;
+      });
+      dynamicHiddenEdges.forEach(function (e) { e.visible = drawingMode; });
+      updateStaticHolesVisibility();
       animRigs.forEach(function (r) { updateRigHoles(r); });
       if (holesMesh) holesMesh.visible = showHoles;
-      if (staticHwBatchGroup) staticHwBatchGroup.visible = showHw;
+      Object.keys(staticHwByBlock).forEach(function (bkKey) {
+        var blkNum = Number(bkKey) || 0;
+        var blkMatch = (isolatedBlockId === 0) || (blkNum === isolatedBlockId);
+        staticHwByBlock[bkKey].visible = showHw && blkMatch;
+      });
       allHwObjects.forEach(function (ho) {
         var owner = ho.userData.ownerMesh;
-        ho.visible = showHw && (!owner || owner.visible);
+        var blkMatch = (isolatedBlockId === 0) || (ho.userData.blockId === isolatedBlockId) || (owner && owner.userData.blockId === isolatedBlockId);
+        ho.visible = showHw && blkMatch && (!owner || owner.visible);
       });
-      allCutMeshes.forEach(function (cm) { cm.visible = showCuts; });
+      allCutMeshes.forEach(function (cm) { cm.visible = showCuts && !drawingMode; });
       document.getElementById("hidden-cnt").textContent = hiddenCnt;
+      if (xrayMode && !drawingMode) sortTransparentMeshes();
       markShadowDirty();
     }
 
@@ -2673,12 +2790,14 @@
     function applyXray() {
       var alpha = Number(document.getElementById("xray-alpha").value) / 100;
       document.getElementById("xray-val").textContent = Math.round(alpha * 100) + "%";
+      var activeXray = xrayMode && !drawingMode;
+      var useDepthWrite = alpha >= 0.45;
       threeMats.forEach(function (mat) {
         forEachMatVariant(mat, function (target) {
-          if (xrayMode) {
+          if (activeXray) {
             target.transparent = true;
             target.opacity = Math.min(alpha, mat.userData.baseOpacity);
-            target.depthWrite = false;
+            target.depthWrite = useDepthWrite;
           } else {
             target.transparent = mat.userData.baseTransparent;
             target.opacity = mat.userData.baseOpacity;
@@ -2690,26 +2809,59 @@
       allMeshes.forEach(function (m) {
         var baseMat = threeMats[m.userData.matId];
         var isGlass = !!(baseMat && baseMat.userData && baseMat.userData.baseTransparent);
-        m.castShadow = !xrayMode && !isGlass;
+        m.castShadow = !drawingMode && !activeXray && !isGlass;
+        if (!activeXray) m.renderOrder = 0;
       });
+      if (activeXray) sortTransparentMeshes();
       markShadowDirty();
     }
 
+    function applyDrawingMode() {
+      allMeshes.forEach(function (m) {
+        if (m === selectedMesh) {
+          m.material = selMat;
+        } else {
+          m.material = drawingMode ? drawFillMat : m.userData.origMat;
+        }
+      });
+      allMillPlanes.forEach(function (mp) { mp.visible = !drawingMode; });
+      allHwMeshesForStyle.forEach(function (hm) {
+        hm.material = drawingMode ? drawHwFillMat : hm.userData.origHwMat;
+      });
+      allHwLinesForStyle.forEach(function (hl) {
+        hl.material = drawingMode ? drawHwEdgeMat : hwEdgeMat;
+      });
+      if (staticEdgeLines) staticEdgeLines.material = drawingMode ? drawEdgeVisMat : edgeMat;
+      staticEdgesGroup.visible = drawingMode ? true : showEdges;
+      staticHiddenEdgesGroup.visible = drawingMode;
+      dynamicEdges.forEach(function (e) {
+        e.material = drawingMode ? drawEdgeVisMat : edgeMat;
+        e.visible = drawingMode ? true : showEdges;
+      });
+      dynamicHiddenEdges.forEach(function (e) { e.visible = drawingMode; });
+      requestRender();
+    }
+
     function applyTheme() {
-      document.body.classList.toggle("dark", darkTheme);
-      scene.background = new THREE.Color(darkTheme ? 0x141820 : 0xeef1f5);
+      document.body.classList.toggle("drawing", drawingMode);
+      document.body.classList.toggle("dark", !drawingMode && darkTheme);
+      if (drawingMode) {
+        scene.background = new THREE.Color(0xffffff);
+      } else {
+        scene.background = new THREE.Color(darkTheme ? 0x141820 : 0xeef1f5);
+      }
       edgeMat.color.setHex(darkTheme ? 0x94a3b8 : 0x334155);
       hwEdgeMat.color.setHex(darkTheme ? 0xcbd5e1 : 0x475569);
       noteMats.forEach(function (nm) {
         var rgb = hexToRgb(nm.userData.baseHex);
         var lum = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114;
-        if (darkTheme && lum < 55) nm.color.setHex(0xe2e8f0);
+        if (!drawingMode && darkTheme && lum < 55) nm.color.setHex(0xe2e8f0);
         else nm.color.set(nm.userData.baseHex);
       });
       dimLineMats.forEach(function (dm) {
         var rgb = hexToRgb(dm.userData.baseHex);
         var lum = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114;
-        if (darkTheme && lum < 85) dm.color.setHex(0xcbd5e1);
+        if (!drawingMode && darkTheme && lum < 85) dm.color.setHex(0xcbd5e1);
         else dm.color.set(dm.userData.baseHex);
       });
       requestRender();
@@ -2723,7 +2875,9 @@
       bp.classList.toggle("active", hideBackPanel);
       bp.textContent = hideBackPanel ? "Показать задн. стенку" : "Скрыть задн. стенку";
       document.getElementById("btn-xray").classList.toggle("active", xrayMode);
-      document.getElementById("xray-slider-wrap").classList.toggle("show", xrayMode);
+      document.getElementById("xray-slider-wrap").classList.toggle("show", xrayMode && !drawingMode);
+      var drwBtn = document.getElementById("btn-drawing");
+      if (drwBtn) drwBtn.classList.toggle("active", drawingMode);
       document.getElementById("btn-holes").classList.toggle("active", showHoles);
       var hwb = document.getElementById("btn-hw");
       if (hwb) hwb.classList.toggle("active", showHw);
@@ -2735,6 +2889,7 @@
       var db = document.getElementById("btn-dims");
       if (db) db.classList.toggle("active", showDims);
       dimsGroup.visible = showDims;
+      applyDrawingMode();
       applyTheme();
       applyLighting();
       applyXray();
@@ -2757,8 +2912,17 @@
 
     document.getElementById("btn-facades").addEventListener("click", function () { hideFacades = !hideFacades; syncUiButtons(); });
     document.getElementById("btn-backpanel").addEventListener("click", function () { hideBackPanel = !hideBackPanel; syncUiButtons(); });
-    document.getElementById("btn-xray").addEventListener("click", function () { xrayMode = !xrayMode; syncUiButtons(); });
+    document.getElementById("btn-xray").addEventListener("click", function () {
+      xrayMode = !xrayMode;
+      if (xrayMode) drawingMode = false;
+      syncUiButtons();
+    });
     document.getElementById("xray-alpha").addEventListener("input", applyXray);
+    document.getElementById("btn-drawing").addEventListener("click", function () {
+      drawingMode = !drawingMode;
+      if (drawingMode) xrayMode = false;
+      syncUiButtons();
+    });
     document.getElementById("btn-holes").addEventListener("click", function () { showHoles = !showHoles; syncUiButtons(); });
     document.getElementById("btn-hw").addEventListener("click", function () { showHw = !showHw; syncUiButtons(); });
     document.getElementById("btn-cuts").addEventListener("click", function () { showCuts = !showCuts; syncUiButtons(); });
@@ -2793,12 +2957,19 @@
     document.getElementById("btn-shadows").addEventListener("click", function () { shadowsEnabled = !shadowsEnabled; applyLighting(); });
     document.getElementById("shadow-str").addEventListener("input", function () { shadowStr = Number(this.value); applyLighting(); });
 
-    document.getElementById("btn-theme").addEventListener("click", function () { darkTheme = !darkTheme; applyTheme(); });
+    document.getElementById("btn-theme").addEventListener("click", function () {
+      if (drawingMode) drawingMode = false;
+      darkTheme = !darkTheme;
+      syncUiButtons();
+    });
 
     document.getElementById("btn-panel").addEventListener("click", function () {
       var sb = document.getElementById("sidebar");
+      var tb = document.getElementById("topbar");
       sb.classList.toggle("collapsed");
-      this.classList.toggle("active", !sb.classList.contains("collapsed"));
+      var isCol = sb.classList.contains("collapsed");
+      if (tb) tb.classList.toggle("full-w", isCol);
+      this.classList.toggle("active", !isCol);
     });
 
     document.querySelectorAll("[data-view]").forEach(function (btn) {
@@ -2831,7 +3002,7 @@
 
     function clearSelection() {
       if (selectedMesh) {
-        selectedMesh.material = selectedMesh.userData.origMat;
+        selectedMesh.material = drawingMode ? drawFillMat : selectedMesh.userData.origMat;
         selectedMesh = null;
         requestRender();
       }
@@ -2861,6 +3032,7 @@
       var cat = u.isCoupeDoor ? "Дверь купе" : (u.isFacade ? (u.isDrawerFront ? "Фасад ящика" : "Фасад") : (u.drawerMaster ? "Короб ящика" : (u.isBackPanel ? "Задняя стенка" : "Корпус / Деталь")));
       var html =
         "<div class=\"prop-row\"><span>Имя</span><span>" + u.name + "</span></div>" +
+        (u.blockName ? ("<div class=\"prop-row\"><span>Блок</span><span>" + u.blockName + "</span></div>") : "") +
         "<div class=\"prop-row\"><span>Категория</span><span>" + cat + "</span></div>" +
         "<div class=\"prop-row\"><span>Материал</span><span>" + matName + "</span></div>" +
         "<div class=\"prop-row\"><span>Габариты</span><span>" + u.size[0] + " × " + u.size[1] + " × " + u.size[2] + " мм</span></div>";
@@ -2879,6 +3051,16 @@
       document.getElementById("sel-actions").style.display = "flex";
       document.getElementById("btn-toggle-fac").textContent = u.isFacade ? "Убрать из фасадов" : "Пометить как фасад";
       document.getElementById("btn-toggle-bp").textContent = u.isBackPanel ? "Не задн. стенка" : "Это задн. стенка";
+
+      var btnIso = document.getElementById("btn-isolate-blk");
+      if (btnIso) {
+        if (u.blockId > 0) {
+          btnIso.style.display = "block";
+          btnIso.textContent = (isolatedBlockId === u.blockId) ? "Показать всю модель" : "Выделить весь блок и скрыть остальное";
+        } else {
+          btnIso.style.display = "none";
+        }
+      }
 
       var ctrl = getControlMesh(m);
       var btnOpen = document.getElementById("btn-open-sel");
@@ -2913,7 +3095,7 @@
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
       var hit = pickMesh(e);
-      if (selectedMesh) selectedMesh.material = selectedMesh.userData.origMat;
+      if (selectedMesh) selectedMesh.material = drawingMode ? drawFillMat : selectedMesh.userData.origMat;
       if (hit) {
         selectedMesh = hit;
         selectedMesh.material = selMat;
@@ -3013,8 +3195,26 @@
       updateVisibility();
     });
 
+    document.getElementById("btn-isolate-blk").addEventListener("click", function () {
+      if (!selectedMesh || !selectedMesh.userData.blockId) return;
+      var targetBlk = selectedMesh.userData.blockId;
+      if (isolatedBlockId === targetBlk) {
+        isolatedBlockId = 0;
+        allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
+        showToast("Показана вся модель");
+      } else {
+        isolatedBlockId = targetBlk;
+        allMeshes.forEach(function (m) { m.userData.manualHidden = (m.userData.blockId !== targetBlk); });
+        showToast("Выделен блок: " + (selectedMesh.userData.blockName || ("#" + targetBlk)));
+      }
+      showSelectedInfo(selectedMesh);
+      updateVisibility();
+    });
+
     document.getElementById("btn-show-all").addEventListener("click", function () {
+      isolatedBlockId = 0;
       allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
+      if (selectedMesh) showSelectedInfo(selectedMesh);
       updateVisibility();
     });
 
@@ -3055,6 +3255,8 @@
         showEdges = (st.ui.showEdges !== false);
         showNotes = (st.ui.showNotes !== false);
         showDims = !!st.ui.showDims;
+        drawingMode = !!st.ui.drawingMode;
+        isolatedBlockId = (typeof st.ui.isolatedBlockId === "number") ? st.ui.isolatedBlockId : 0;
         floorStyle = st.ui.floorStyle || "grid";
         floorAlpha = (typeof st.ui.floorAlpha === "number") ? st.ui.floorAlpha : 100;
         floorRot = (typeof st.ui.floorRot === "number") ? st.ui.floorRot : 0;
@@ -3065,13 +3267,15 @@
         sunPower = (typeof st.ui.sunPower === "number") ? st.ui.sunPower : 55;
         lightAngle = (typeof st.ui.lightAngle === "number") ? st.ui.lightAngle : 40;
         shadowsEnabled = (typeof st.ui.shadowsEnabled === "boolean") ? st.ui.shadowsEnabled : true;
-        shadowStr = (typeof st.ui.shadowStr === "number") ? st.ui.shadowStr : 40;
+        shadowStr = (typeof st.ui.shadowStr === "number") ? st.ui.shadowStr : 16;
         darkTheme = !!st.ui.darkTheme;
-        xrayMode = !!st.ui.xrayMode;
+        xrayMode = !drawingMode && !!st.ui.xrayMode;
         document.getElementById("xray-alpha").value = (typeof st.ui.xrayAlpha === "number") ? st.ui.xrayAlpha : 28;
         var sb = document.getElementById("sidebar");
+        var tb = document.getElementById("topbar");
         var shouldCollapse = isInitialMobile ? true : !!st.ui.panelCollapsed;
         sb.classList.toggle("collapsed", shouldCollapse);
+        if (tb) tb.classList.toggle("full-w", shouldCollapse);
         document.getElementById("btn-panel").classList.toggle("active", !shouldCollapse);
       }
       if (st.cam && st.cam.pos && st.cam.target) {
@@ -3085,18 +3289,20 @@
     document.getElementById("btn-reset-view").addEventListener("click", function () {
       clearSelection();
       if (MODEL_DATA.savedState) {
-        applySavedState(MODEL_DATA.savedState, false);
+        applySavedState(MODEL_DATA.savedState, window.innerWidth <= 820);
       } else {
         threeMats.forEach(function (mat) { setMaterialHex(mat, mat.userData.defaultHex); });
+        isolatedBlockId = 0;
         allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
         animRigs.forEach(function (r) { r.targetOpen = 0; });
         hideFacades = false; hideBackPanel = false; showHoles = true; showHw = true;
-        showCuts = true; showEdges = true; showNotes = true; showDims = false; xrayMode = false; darkTheme = false;
+        showCuts = true; showEdges = true; showNotes = true; showDims = false;
+        drawingMode = false; xrayMode = false; darkTheme = false;
         floorStyle = "grid"; floorAlpha = 100; floorRot = 0;
         ["lam_light", "lam_dark", "tile_light", "tile_dark"].forEach(function (fk) {
           floorColors[fk] = DEFAULT_FLOOR_COLORS[fk];
         });
-        lightBright = 100; sunPower = 55; lightAngle = 40; shadowsEnabled = true; shadowStr = 40;
+        lightBright = 100; sunPower = 55; lightAngle = 40; shadowsEnabled = true; shadowStr = 16;
         setView("iso");
         syncUiButtons();
       }
@@ -3110,6 +3316,7 @@
     } else {
       if (isMobile) {
         document.getElementById("sidebar").classList.add("collapsed");
+        document.getElementById("topbar").classList.add("full-w");
         document.getElementById("btn-panel").classList.remove("active");
       }
       syncUiButtons();
@@ -3147,6 +3354,10 @@
       renderRequested = false;
       var camMoving = (camera.position.distanceToSquared(_prevCamPos) > 1e-4 || controls.target.distanceToSquared(_prevCamTgt) > 1e-4);
       if (camMoving) needsRender = true;
+
+      if (xrayMode && !drawingMode && (camMoving || hasAnim || needsRender)) {
+        sortTransparentMeshes();
+      }
 
       if (shadowDirty) {
         renderer.shadowMap.needsUpdate = true;
