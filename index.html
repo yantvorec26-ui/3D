@@ -709,8 +709,8 @@
     var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
     var drawEdgeVisMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: false, opacity: 1.0, depthTest: true });
     var drawEdgeHidMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false });
-    var drawHwFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
-    var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
+   var drawHwFillMat = new THREE.MeshBasicMaterial({ color: 0xdbe2ea, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
+var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72, depthTest: false, depthWrite: false });
     var millEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
     var hwEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.88 });
     function makeHwMat(hex) {
@@ -1380,7 +1380,7 @@
 
     // --- Построение визуальной фурнитуры в стиле чертежей Базиса ---
     var hwUnitCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
-    var hwUnitCylEdge = new THREE.EdgesGeometry(hwUnitCyl, 30);
+    var hwUnitCylEdge = new THREE.EdgesGeometry(hwUnitCyl, 12);
     var hwTplBuilt = (MODEL_DATA.hwLib || []).map(function (tpl) {
       if (!tpl) return null;
       try {
@@ -1406,7 +1406,7 @@
             edgeGeo.setAttribute("position", new THREE.BufferAttribute(ePos, 3));
             edgeGeo.computeBoundingBox();
           } else if (faceGeo) {
-            edgeGeo = new THREE.EdgesGeometry(faceGeo, 26);
+           edgeGeo = new THREE.EdgesGeometry(faceGeo, 12);
           }
           if (!faceGeo && !edgeGeo) return null;
           return { mode: "mesh", faceGeo: faceGeo, edgeGeo: edgeGeo };
@@ -1415,7 +1415,7 @@
           var g = buildGeometry(tpl, false);
           if (!g) return null;
           g.computeBoundingBox();
-          return { mode: "mesh", faceGeo: g, edgeGeo: new THREE.EdgesGeometry(g, 24) };
+          return { mode: "mesh", faceGeo: g, edgeGeo: new THREE.EdgesGeometry(g, 12) };
         }
         if (tpl.t === "cyls" && tpl.c && tpl.c.length > 0) {
           return { mode: "cyls", cyls: tpl.c };
@@ -2484,7 +2484,7 @@
     var DEFAULT_FLOOR_COLORS = {
       lam_light: "#ccae88",
       lam_dark: "#74543a",
-      tile_light: "#e0ded8",
+      tile_light: "#bab6ae",
       tile_dark: "#5c626c"
     };
     var floorColors = {
@@ -2543,13 +2543,13 @@
           ctx.beginPath(); ctx.moveTo(jointX, y0); ctx.lineTo(jointX, y0 + rowH); ctx.stroke();
         }
       } else {
-        var grout = scaleHex(hex, lum > 130 ? 0.78 : 0.62);
-        ctx.fillStyle = grout;
-        ctx.fillRect(0, 0, sz, sz);
-        var cells = 2, gap = 3, cellSz = sz / cells;
-        for (var cy = 0; cy < cells; cy++) {
-          for (var cx = 0; cx < cells; cx++) {
-            var td = Math.round((rnd() - 0.5) * 8);
+       var grout = scaleHex(hex, lum > 130 ? 0.68 : 0.58);
+ctx.fillStyle = grout;
+ctx.fillRect(0, 0, sz, sz);
+var cells = 2, gap = 4, cellSz = sz / cells;
+for (var cy = 0; cy < cells; cy++) {
+  for (var cx = 0; cx < cells; cx++) {
+    var td = Math.round((rnd() - 0.5) * 14);
             var tx = cx * cellSz + gap * 0.5, ty = cy * cellSz + gap * 0.5, tw = cellSz - gap;
             ctx.fillStyle = "rgb(" + Math.max(0, Math.min(255, baseRgb[0] + td)) + "," + Math.max(0, Math.min(255, baseRgb[1] + td)) + "," + Math.max(0, Math.min(255, baseRgb[2] + td)) + ")";
             ctx.fillRect(tx, ty, tw, tw);
