@@ -10,6 +10,9 @@
   body.dark { background: #141820; color: #e6ebf2; }
   body.drawing { background: #ffffff; color: #1e2430; }
   #canvas-wrap { position: fixed; inset: 0; }
+  #annot-canvas { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+  #annot-canvas.editing { pointer-events: auto; cursor: crosshair; touch-action: none; }
+  #annot-text-inp { position: fixed; display: none; z-index: 45; min-width: 140px; padding: 5px 9px; border: 2px solid #2563eb; border-radius: 7px; background: rgba(255,255,255,0.96); color: #0f172a; font-size: 14px; font-weight: 700; font-family: inherit; box-shadow: 0 6px 20px rgba(0,0,0,0.18); outline: none; }
   .topbar { position: fixed; top: 10px; left: 10px; right: 328px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; z-index: 20; transition: right 0.2s; }
   .topbar.full-w { right: 10px; }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); padding: 5px 7px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.07); pointer-events: auto; max-width: 100%; }
@@ -24,6 +27,11 @@
   button:hover, select:hover { border-color: #3b82f6; color: #2563eb; }
   body.dark button:hover, body.dark select:hover { border-color: #60a5fa; color: #93c5fd; }
   button.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.btn-shot { background: #0284c7; border-color: #0284c7; color: #fff; }
+  button.btn-shot:hover { background: #0369a1; border-color: #0369a1; color: #fff; }
+  button.btn-explode { background: #d97706; border-color: #d97706; color: #fff; }
+  button.btn-explode:hover { background: #b45309; border-color: #b45309; color: #fff; }
+  button.btn-explode.active { background: #059669; border-color: #059669; color: #fff; }
   button.btn-isolate { width: 100%; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
   button.btn-isolate:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
   body.dark button.btn-isolate { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
@@ -42,6 +50,15 @@
   .prop-row span:first-child { color: #64748b; }
   .prop-row span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
   .sel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .explode-box { margin-top: 8px; padding: 9px; border-radius: 9px; background: rgba(217,119,6,0.09); border: 1px solid rgba(217,119,6,0.32); display: none; flex-direction: column; gap: 6px; }
+  body.dark .explode-box { background: rgba(217,119,6,0.14); border-color: rgba(245,158,11,0.35); }
+  .explode-stage { font-size: 11px; color: #92400e; font-weight: 600; text-align: center; }
+  body.dark .explode-stage { color: #fbbf24; }
+  .annot-bar { position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%); display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); padding: 8px 10px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); border: 1px solid rgba(37,99,235,0.28); z-index: 35; max-width: calc(100vw - 20px); }
+  .annot-bar.show { display: flex; }
+  body.dark .annot-bar { background: rgba(26,31,42,0.96); border-color: rgba(96,165,250,0.35); }
+  .annot-bar input[type="color"] { width: 28px; height: 26px; border: 1px solid #cbd5e1; border-radius: 6px; background: transparent; cursor: pointer; padding: 1px; }
+  .annot-sep { width: 1px; height: 22px; background: rgba(100,116,139,0.28); margin: 0 2px; }
   .mode-row { width: 100%; display: none; align-items: center; gap: 6px; margin-top: 2px; }
   .mode-row select { flex: 1; padding: 5px 8px; font-size: 12px; }
   .ctrl-box { display: flex; flex-direction: column; gap: 7px; }
@@ -60,7 +77,7 @@
   .legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 11px; }
   .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
   .sq { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
-  .hint { position: fixed; bottom: 10px; left: 10px; font-size: 11px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.86); color: #525d70; pointer-events: none; z-index: 9; }
+  .hint { position: fixed; bottom: 10px; left: 10px; font-size: 11px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.86); color: #525d70; pointer-events: none; z-index: 16; }
   body.dark .hint { background: rgba(26,31,42,0.86); color: #94a3b8; }
   .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 60; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -80,13 +97,36 @@
     .dims { font-size: 11px; }
     .sidebar { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 54vh; }
     .sidebar.collapsed { transform: translateY(115%); }
+    .annot-bar { bottom: 8px; padding: 6px 8px; gap: 4px; }
     .hint { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="canvas-wrap"></div>
+<canvas id="annot-canvas"></canvas>
+<input type="text" id="annot-text-inp" placeholder="Введите текст и Enter...">
 <div id="toast" class="toast"></div>
+
+<div class="annot-bar" id="annot-bar">
+  <button class="active" data-tool="arrow" title="Нарисовать стрелку">↗ Стрелка</button>
+  <button data-tool="circle" title="Нарисовать круг или овал">○ Круг</button>
+  <button data-tool="rect" title="Нарисовать прямоугольник">□ Квадрат</button>
+  <button data-tool="pen" title="Свободное рисование">✎ Кисть</button>
+  <button data-tool="text" title="Добавить надпись">T Текст</button>
+  <span class="annot-sep"></span>
+  <input type="color" id="annot-color" value="#ef4444" title="Цвет разметки">
+  <select id="annot-width" title="Толщина линий">
+    <option value="2.5">Тонкая</option>
+    <option value="4.5" selected>Средняя</option>
+    <option value="7.5">Толстая</option>
+  </select>
+  <span class="annot-sep"></span>
+  <button id="btn-annot-undo" title="Отменить последний элемент">↶ Отмена</button>
+  <button id="btn-annot-clear" title="Очистить всю разметку">Очистить</button>
+  <button id="btn-annot-shot" class="btn-shot" title="Скачать PNG-скриншот с разметкой">Скрин PNG</button>
+  <button id="btn-annot-done" class="active" title="Завершить разметку и вернуть вращение 3D">Готово</button>
+</div>
 
 <div id="loader-overlay" class="overlay">
   <div id="loader-spin" class="spinner"></div>
@@ -102,6 +142,7 @@
   </div>
   <div class="group">
     <button id="btn-open-facades" title="Плавно открыть или закрыть все фасады, купе и ящики">Открыть фасады</button>
+    <button id="btn-explode-top" class="btn-explode" style="display:none;" title="Поэтапно разобрать или собрать выделенный блок">Разобрать блок</button>
     <button id="btn-facades" title="Скрыть или показать фасады">Скрыть фасады</button>
     <button id="btn-backpanel" title="Скрыть или показать заднюю стенку (ХДФ/ДВП)">Скрыть задн. стенку</button>
     <button id="btn-xray" title="Полупрозрачный режим (рентген)">Полупрозрачный</button>
@@ -125,6 +166,8 @@
     <button data-view="left">Слева</button>
     <button data-view="right">Справа</button>
     <button data-view="top">Сверху</button>
+    <button id="btn-annot" title="Редактор разметки (стрелки, круги, квадраты, текст)">Разметка</button>
+    <button id="btn-shot" class="btn-shot" title="Сохранить PNG-скриншот текущего вида (с разметкой)">Скрин</button>
     <button id="btn-reset-view" title="Вернуть исходный вид проекта">Исходный</button>
     <button id="btn-panel" class="active">Панель</button>
   </div>
@@ -151,6 +194,15 @@
     <button id="btn-toggle-fac">Это фасад</button>
     <button id="btn-toggle-bp">Задн. стенка</button>
     <button id="btn-isolate-blk" class="btn-isolate" style="display:none;">Выделить весь блок и скрыть остальное</button>
+  </div>
+  <div class="explode-box" id="explode-box">
+    <button id="btn-explode-blk" class="btn-explode" style="width:100%;">Разобрать блок</button>
+    <div class="ctrl-row">
+      <span>Разборка</span>
+      <input type="range" id="explode-range" min="0" max="100" value="0">
+      <span class="val-lbl" id="explode-val">0%</span>
+    </div>
+    <div class="explode-stage" id="explode-stage">Готов к поэтапной разборке</div>
   </div>
   <div style="margin-top:8px;display:flex;gap:6px;">
     <button id="btn-show-all" style="flex:1;">Показать скрытые (<span id="hidden-cnt">0</span>)</button>
@@ -297,7 +349,7 @@
     scene.background = new THREE.Color(0xeef1f5);
 
     var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 10, 50000);
-    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     var baseDpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var dragDpr = Math.min(baseDpr, 1.0);
     var currentDpr = baseDpr;
@@ -372,7 +424,7 @@
     dir1.shadow.normalBias = 2.5;
     scene.add(dir1);
     scene.add(dir1.target);
-	var dir1Fill = new THREE.DirectionalLight(0xffffff, 0);
+    var dir1Fill = new THREE.DirectionalLight(0xffffff, 0);
     dir1Fill.position.copy(dir1.position);
     dir1Fill.castShadow = false;
     dir1Fill.target = dir1.target;
@@ -709,8 +761,8 @@
     var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
     var drawEdgeVisMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: false, opacity: 1.0, depthTest: true });
     var drawEdgeHidMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false });
-   var drawHwFillMat = new THREE.MeshBasicMaterial({ color: 0xdbe2ea, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
-var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72, depthTest: false, depthWrite: false });
+    var drawHwFillMat = new THREE.MeshBasicMaterial({ color: 0xdbe2ea, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
+    var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72, depthTest: false, depthWrite: false });
     var millEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
     var hwEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.88 });
     function makeHwMat(hex) {
@@ -734,6 +786,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       hanger: makeHwMat(0xe2e8f0),
       slide: makeHwMat(0xcbd5e1),
       leg: makeHwMat(0x64748b),
+      confirmat: makeHwMat(0x64748b),
       fastener: makeHwMat(0x94a3b8)
     };
     var cutMat = new THREE.MeshStandardMaterial({
@@ -767,6 +820,8 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
     var allMillPlanes = [];
     var allCutMeshes = [];
     var allHwObjects = [];
+    var confirmatHwObjects = [];
+    var movableHwObjects = [];
     var staticHwByBlock = {};
     var allHwMeshesForStyle = [];
     var allHwLinesForStyle = [];
@@ -1277,6 +1332,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
         geomType: item.t,
         matId: item.mat,
         origMat: mat,
+        basePos: mesh.position.clone(),
         localCenter: locCtr,
         edgePosArr: edgePosArr,
         ownEdge: null,
@@ -1378,9 +1434,9 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       staticHiddenEdgesGroup.add(staticHiddenEdgeLines);
     }
 
-    // --- Построение визуальной фурнитуры в стиле чертежей Базиса ---
+    // --- Построение визуальной фурнитуры (с сохранением контуров цилиндров газлифтов в режиме «Чертёж») ---
     var hwUnitCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
-    var hwUnitCylEdge = new THREE.EdgesGeometry(hwUnitCyl, 12);
+    var hwUnitCylEdge = new THREE.EdgesGeometry(hwUnitCyl, 10);
     var hwTplBuilt = (MODEL_DATA.hwLib || []).map(function (tpl) {
       if (!tpl) return null;
       try {
@@ -1393,20 +1449,36 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
             faceGeo.computeVertexNormals();
             faceGeo.computeBoundingBox();
           }
-          var edgeGeo = null;
+          var expPos = null;
           if (tpl.e && tpl.e.length >= 2 && tpl.v && tpl.v.length >= 6) {
-            var ePos = new Float32Array(tpl.e.length * 3);
+            expPos = new Float32Array(tpl.e.length * 3);
             for (var k = 0; k < tpl.e.length; k++) {
               var vi = tpl.e[k] * 3;
-              ePos[k * 3] = tpl.v[vi] || 0;
-              ePos[k * 3 + 1] = tpl.v[vi + 1] || 0;
-              ePos[k * 3 + 2] = tpl.v[vi + 2] || 0;
+              expPos[k * 3] = tpl.v[vi] || 0;
+              expPos[k * 3 + 1] = tpl.v[vi + 1] || 0;
+              expPos[k * 3 + 2] = tpl.v[vi + 2] || 0;
             }
+          }
+          var autoPos = null;
+          if (faceGeo) {
+            var autoEg = new THREE.EdgesGeometry(faceGeo, 8);
+            if (autoEg.attributes && autoEg.attributes.position && autoEg.attributes.position.array.length > 0) {
+              autoPos = new Float32Array(autoEg.attributes.position.array);
+            }
+            autoEg.dispose();
+          }
+          var edgeGeo = null;
+          if (expPos && autoPos) {
+            var comb = new Float32Array(expPos.length + autoPos.length);
+            comb.set(expPos, 0);
+            comb.set(autoPos, expPos.length);
             edgeGeo = new THREE.BufferGeometry();
-            edgeGeo.setAttribute("position", new THREE.BufferAttribute(ePos, 3));
+            edgeGeo.setAttribute("position", new THREE.BufferAttribute(comb, 3));
             edgeGeo.computeBoundingBox();
-          } else if (faceGeo) {
-           edgeGeo = new THREE.EdgesGeometry(faceGeo, 12);
+          } else if (autoPos || expPos) {
+            edgeGeo = new THREE.BufferGeometry();
+            edgeGeo.setAttribute("position", new THREE.BufferAttribute(autoPos || expPos, 3));
+            edgeGeo.computeBoundingBox();
           }
           if (!faceGeo && !edgeGeo) return null;
           return { mode: "mesh", faceGeo: faceGeo, edgeGeo: edgeGeo };
@@ -1415,7 +1487,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           var g = buildGeometry(tpl, false);
           if (!g) return null;
           g.computeBoundingBox();
-          return { mode: "mesh", faceGeo: g, edgeGeo: new THREE.EdgesGeometry(g, 12) };
+          return { mode: "mesh", faceGeo: g, edgeGeo: new THREE.EdgesGeometry(g, 10) };
         }
         if (tpl.t === "cyls" && tpl.c && tpl.c.length > 0) {
           return { mode: "cyls", cyls: tpl.c };
@@ -1425,12 +1497,150 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
     });
 
     var upAxisY = new THREE.Vector3(0, 1, 0);
+    function splitConfirmatMesh(faceGeo) {
+      if (!faceGeo || !faceGeo.index || !faceGeo.attributes || !faceGeo.attributes.position) return null;
+      var pos = faceGeo.attributes.position.array;
+      var idx = faceGeo.index.array;
+      var vCnt = pos.length / 3;
+      if (vCnt < 6 || idx.length < 6) return null;
+      var par = new Int32Array(vCnt);
+      for (var i = 0; i < vCnt; i++) par[i] = i;
+      function find(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
+      function unite(a, b) { var ra = find(a), rb = find(b); if (ra !== rb) par[ra] = rb; }
+      for (var t = 0; t < idx.length; t += 3) { unite(idx[t], idx[t + 1]); unite(idx[t + 1], idx[t + 2]); }
+      var groups = {};
+      for (var t2 = 0; t2 < idx.length; t2 += 3) {
+        var r = find(idx[t2]);
+        if (!groups[r]) groups[r] = [];
+        groups[r].push(idx[t2], idx[t2 + 1], idx[t2 + 2]);
+      }
+      var keys = Object.keys(groups);
+      if (keys.length < 2) return null;
+      var parts = keys.map(function (k) {
+        var arr = groups[k];
+        var mnX = Infinity, mnY = Infinity, mnZ = Infinity, mxX = -Infinity, mxY = -Infinity, mxZ = -Infinity;
+        for (var j = 0; j < arr.length; j++) {
+          var vi = arr[j] * 3;
+          var x = pos[vi], y = pos[vi + 1], z = pos[vi + 2];
+          if (x < mnX) mnX = x; if (x > mxX) mxX = x;
+          if (y < mnY) mnY = y; if (y > mxY) mxY = y;
+          if (z < mnZ) mnZ = z; if (z > mxZ) mxZ = z;
+        }
+        var sx = mxX - mnX, sy = mxY - mnY, sz = mxZ - mnZ;
+        return { idx: arr, cx: (mnX + mxX) * 0.5, cy: (mnY + mxY) * 0.5, cz: (mnZ + mxZ) * 0.5, sx: sx, sy: sy, sz: sz, maxLen: Math.max(sx, sy, sz) };
+      });
+      parts.sort(function (a, b) { return b.maxLen - a.maxLen; });
+      var main = parts[0];
+      if (main.maxLen < 32) return null;
+      var ax = (main.sx >= main.sy && main.sx >= main.sz) ? 0 : ((main.sy >= main.sx && main.sy >= main.sz) ? 1 : 2);
+      var confIdx = main.idx.slice();
+      var staticIdx = [];
+      for (var p = 1; p < parts.length; p++) {
+        var pt = parts[p];
+        var dx = pt.cx - main.cx, dy = pt.cy - main.cy, dz = pt.cz - main.cz;
+        var lat = (ax === 0) ? Math.hypot(dy, dz) : ((ax === 1) ? Math.hypot(dx, dz) : Math.hypot(dx, dy));
+        if (lat > 14 && pt.maxLen <= Math.max(38, main.maxLen * 0.85)) {
+          for (var q = 0; q < pt.idx.length; q++) staticIdx.push(pt.idx[q]);
+        } else {
+          for (var q2 = 0; q2 < pt.idx.length; q2++) confIdx.push(pt.idx[q2]);
+        }
+      }
+      if (staticIdx.length === 0) return null;
+      function makeSubGeo(subArr) {
+        var vMap = {}, newPos = [], newIdx = [];
+        for (var s = 0; s < subArr.length; s++) {
+          var oldI = subArr[s];
+          var mapped = vMap[oldI];
+          if (typeof mapped === "undefined") {
+            mapped = newPos.length / 3;
+            vMap[oldI] = mapped;
+            newPos.push(pos[oldI * 3], pos[oldI * 3 + 1], pos[oldI * 3 + 2]);
+          }
+          newIdx.push(mapped);
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(newPos, 3));
+        g.setIndex(newIdx);
+        g.computeVertexNormals();
+        g.computeBoundingBox();
+        return g;
+      }
+      var cg = makeSubGeo(confIdx);
+      var sg = makeSubGeo(staticIdx);
+      return { confFace: cg, confEdge: new THREE.EdgesGeometry(cg, 10), statFace: sg, statEdge: new THREE.EdgesGeometry(sg, 10) };
+    }
+
+    function registerHwGroup(ho, item, kind) {
+      var hm4 = new THREE.Matrix4();
+      var ha = item.m;
+      hm4.set(ha[0], ha[1], ha[2], ha[3], ha[4], ha[5], ha[6], ha[7], ha[8], ha[9], ha[10], ha[11], ha[12], ha[13], ha[14], ha[15]);
+      ho.applyMatrix4(hm4);
+      hwGroup.add(ho);
+      ho.updateMatrixWorld(true);
+      var hBox = new THREE.Box3().setFromObject(ho);
+      if (hBox.isEmpty()) {
+        var origP = new THREE.Vector3(ha[3], ha[7], ha[11]);
+        hBox.setFromCenterAndSize(origP, new THREE.Vector3(2, 2, 2));
+      }
+      var hCtr = new THREE.Vector3();
+      hBox.getCenter(hCtr);
+      var hSz = new THREE.Vector3();
+      hBox.getSize(hSz);
+      var hAxis = null;
+      if (item.ax && item.ax.length === 3) {
+        hAxis = new THREE.Vector3(item.ax[0], item.ax[1], item.ax[2]).transformDirection(hm4).normalize();
+      } else {
+        if (hSz.x >= hSz.y && hSz.x >= hSz.z) hAxis = new THREE.Vector3(1, 0, 0);
+        else if (hSz.y >= hSz.x && hSz.y >= hSz.z) hAxis = new THREE.Vector3(0, 1, 0);
+        else hAxis = new THREE.Vector3(0, 0, 1);
+      }
+      var hPts = [
+        new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.min.z),
+        new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.max.z),
+        new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.min.z),
+        new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.max.z),
+        new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.min.z),
+        new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.max.z),
+        new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.min.z),
+        new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.max.z)
+      ];
+      ho.userData = {
+        name: item.n || "Фурнитура",
+        hwKind: kind,
+        drawerGroup: item.dg || 0,
+        coupeGroup: item.cg || 0,
+        facadeGroup: item.fg || 0,
+        blockId: item.bk || 0,
+        ownerMesh: null,
+        basePos: ho.position.clone(),
+        axisWorld: hAxis,
+        box: hBox,
+        center: hCtr,
+        pts: hPts
+      };
+      allHwObjects.push(ho);
+    }
+
     (MODEL_DATA.hardware || []).forEach(function (item) {
       var built = hwTplBuilt[item.g];
       if (!built) return;
+      var kind = item.k || "fastener";
+      if (kind === "confirmat" && built.mode === "mesh" && built.faceGeo) {
+        if (typeof built.confSplit === "undefined") built.confSplit = splitConfirmatMesh(built.faceGeo);
+        if (built.confSplit) {
+          var hoConf = new THREE.Group();
+          hoConf.add(new THREE.Mesh(built.confSplit.confFace, hwFillMats.confirmat));
+          hoConf.add(new THREE.LineSegments(built.confSplit.confEdge, hwEdgeMat));
+          registerHwGroup(hoConf, item, "confirmat");
+          var hoStat = new THREE.Group();
+          hoStat.add(new THREE.Mesh(built.confSplit.statFace, hwFillMats.fastener));
+          hoStat.add(new THREE.LineSegments(built.confSplit.statEdge, hwEdgeMat));
+          registerHwGroup(hoStat, item, "fastener");
+          return;
+        }
+      }
       var ho = new THREE.Group();
-      var fMat = hwFillMats[item.k] || hwFillMats.fastener;
-
+      var fMat = hwFillMats[kind] || hwFillMats.fastener;
       if (built.mode === "mesh") {
         if (built.faceGeo) ho.add(new THREE.Mesh(built.faceGeo, fMat));
         if (built.edgeGeo) ho.add(new THREE.LineSegments(built.edgeGeo, hwEdgeMat));
@@ -1451,45 +1661,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           ho.add(cm);
         }
       }
-
-      var hm4 = new THREE.Matrix4();
-      var ha = item.m;
-      hm4.set(ha[0], ha[1], ha[2], ha[3], ha[4], ha[5], ha[6], ha[7], ha[8], ha[9], ha[10], ha[11], ha[12], ha[13], ha[14], ha[15]);
-      ho.applyMatrix4(hm4);
-      hwGroup.add(ho);
-      ho.updateMatrixWorld(true);
-
-      var hBox = new THREE.Box3().setFromObject(ho);
-      if (hBox.isEmpty()) {
-        var origP = new THREE.Vector3(ha[3], ha[7], ha[11]);
-        hBox.setFromCenterAndSize(origP, new THREE.Vector3(2, 2, 2));
-      }
-      var hCtr = new THREE.Vector3();
-      hBox.getCenter(hCtr);
-      var hPts = [
-        new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.min.z),
-        new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.max.z),
-        new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.min.z),
-        new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.max.z),
-        new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.min.z),
-        new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.max.z),
-        new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.min.z),
-        new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.max.z)
-      ];
-
-      ho.userData = {
-        name: item.n || "Фурнитура",
-        hwKind: item.k || "fastener",
-        drawerGroup: item.dg || 0,
-        coupeGroup: item.cg || 0,
-        facadeGroup: item.fg || 0,
-        blockId: item.bk || 0,
-        ownerMesh: null,
-        box: hBox,
-        center: hCtr,
-        pts: hPts
-      };
-      allHwObjects.push(ho);
+      registerHwGroup(ho, item, kind);
     });
 
     var hwCntEl = document.getElementById("hw-cnt");
@@ -1738,7 +1910,44 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           groups[dg].push(m);
         }
       });
+      var hwGroups = {};
+      allHwObjects.forEach(function (ho) {
+        var u = ho.userData;
+        var k = u.hwKind;
+        if (u.drawerGroup > 0 && k !== "slide" && k !== "hinge" && k !== "hinge_arm" && k !== "hinge_cup" && k !== "hinge_plate" && k !== "leg" && k !== "hanger" && k !== "lift" && k !== "lift_fac") {
+          if (!hwGroups[u.drawerGroup]) hwGroups[u.drawerGroup] = [];
+          hwGroups[u.drawerGroup].push(ho);
+        }
+      });
 
+      function findBestFacadeForPts(pts, grpBlk, allowExisting) {
+        var bestFac = null, bestScore = Infinity;
+        allMeshes.forEach(function (cand) {
+          if (!cand.userData.isFacade || cand.userData.facadeMaster || cand.userData.isCoupeDoor) return;
+          if (!allowExisting && cand.userData.attachedBoxMeshes.length > 0) return;
+          var cf = buildPanelFrame(cand);
+          if (getFacadeCupHoles(cf).length > 0) return;
+          var bN = projectPoints(pts, cf.nAxis);
+          var bU = projectPoints(pts, cf.sideAxis);
+          var bY = projectPoints(pts, UP);
+          var bW = Math.max(1, bU[1] - bU[0]);
+          var bH = Math.max(1, bY[1] - bY[0]);
+          var ovU = Math.min(cf.maxU + 30, bU[1]) - Math.max(cf.minU - 30, bU[0]);
+          var ovY = Math.min(cf.maxY + 30, bY[1]) - Math.max(cf.minY - 30, bY[0]);
+          if (ovU < bW * 0.58 || ovY < bH * 0.55) return;
+          if (bY[1] > cf.maxY + 65 || bY[0] < cf.minY - 65) return;
+          var gap = Math.min(Math.abs(bN[0] - cf.maxN), Math.abs(cf.minN - bN[1]));
+          if (gap >= 65) return;
+          var bCtrY = (bY[0] + bY[1]) * 0.5;
+          var fCtrY = (cf.minY + cf.maxY) * 0.5;
+          var blkPen = (grpBlk && cand.userData.blockId && grpBlk !== cand.userData.blockId) ? 5 : 0;
+          var score = gap + blkPen + Math.abs(bCtrY - fCtrY) * 0.08 + Math.max(0, cf.height - bH) * 0.02;
+          if (score < bestScore) { bestScore = score; bestFac = cand; }
+        });
+        return bestFac;
+      }
+
+      var linkedHwGrps = {};
       Object.keys(groups).forEach(function (dgKey) {
         var list = groups[dgKey];
         var facs = [], boxes = [];
@@ -1750,38 +1959,47 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
         if (facs.length > 1 || boxes.length > 12) return;
         var fac = (facs.length === 1) ? facs[0] : null;
 
-        if (!fac && boxes.length >= 2) {
-          var bestFac = null, bestScore = Infinity;
-          allMeshes.forEach(function (cand) {
-            if (!cand.userData.isFacade || cand.userData.facadeMaster || cand.userData.isCoupeDoor || cand.userData.attachedBoxMeshes.length > 0) return;
-            var cf = buildPanelFrame(cand);
-            if (getFacadeCupHoles(cf).length > 0) return;
-            var bPts = [];
-            boxes.forEach(function (b) { bPts = bPts.concat(baseMeshPts.get(b)); });
-            var bN = projectPoints(bPts, cf.nAxis);
-            var bU = projectPoints(bPts, cf.sideAxis);
-            var bY = projectPoints(bPts, UP);
-            var ovU = Math.min(cf.maxU + 25, bU[1]) - Math.max(cf.minU - 25, bU[0]);
-            var ovY = Math.min(cf.maxY + 25, bY[1]) - Math.max(cf.minY - 25, bY[0]);
-            if (ovU < (bU[1] - bU[0]) * 0.65 || ovY < (bY[1] - bY[0]) * 0.65) return;
-            if (bY[1] > cf.maxY + 40 || bY[0] < cf.minY - 40) return;
-            var gap = Math.min(Math.abs(bN[0] - cf.maxN), Math.abs(cf.minN - bN[1]));
-            if (gap < 40 && gap < bestScore) { bestScore = gap; bestFac = cand; }
-          });
-          fac = bestFac;
+        if (!fac && boxes.length >= 1) {
+          var bPts = [];
+          boxes.forEach(function (b) { bPts = bPts.concat(baseMeshPts.get(b) || []); });
+          (hwGroups[dgKey] || []).forEach(function (ho) { bPts = bPts.concat(ho.userData.pts || []); });
+          var grpBlk = boxes[0].userData.blockId || 0;
+          if (bPts.length > 0) fac = findBestFacadeForPts(bPts, grpBlk, false);
         }
 
         if (fac && boxes.length > 0) {
           var checkedBoxes = filterValidDrawerBoxes(fac, boxes);
-          if (checkedBoxes.length >= 2) {
+          if (checkedBoxes.length >= 1) {
             fac.userData.isDrawerFront = true;
-            fac.userData.attachedBoxMeshes = checkedBoxes;
+            fac.userData.attachedBoxMeshes = fac.userData.attachedBoxMeshes.concat(checkedBoxes);
+            if (!fac.userData.linkedDrwGrps) fac.userData.linkedDrwGrps = {};
+            fac.userData.linkedDrwGrps[dgKey] = true;
+            linkedHwGrps[dgKey] = true;
             checkedBoxes.forEach(function (b) {
               b.userData.drawerMaster = fac;
               b.userData.isBackPanel = false;
               usedBoxMeshes.add(b);
             });
           }
+        }
+      });
+
+      // Привязка металлических боковин и фурнитуры ящиков (BOYARD СТАРТ, Tandembox и др.) к фасадам
+      Object.keys(hwGroups).forEach(function (dgKey) {
+        if (linkedHwGrps[dgKey]) return;
+        var hList = hwGroups[dgKey];
+        if (!hList || hList.length === 0) return;
+        var hPts = [];
+        hList.forEach(function (ho) { hPts = hPts.concat(ho.userData.pts || []); });
+        if (hPts.length === 0) return;
+        var hBlk = hList[0].userData.blockId || 0;
+        var hFac = findBestFacadeForPts(hPts, hBlk, true);
+        if (hFac) {
+          hFac.userData.isDrawerFront = true;
+          if (!hFac.userData.linkedDrwGrps) hFac.userData.linkedDrwGrps = {};
+          hFac.userData.linkedDrwGrps[dgKey] = true;
+          if (!hFac.userData.drawerHwPts) hFac.userData.drawerHwPts = [];
+          hFac.userData.drawerHwPts = hFac.userData.drawerHwPts.concat(hPts);
         }
       });
 
@@ -1794,6 +2012,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           var found = [], horizCnt = 0, vertCnt = 0;
           allMeshes.forEach(function (cand) {
             if (cand === fac || cand.userData.isFacade || cand.userData.isBackPanel || usedBoxMeshes.has(cand)) return;
+            if (fac.userData.blockId && cand.userData.blockId && fac.userData.blockId !== cand.userData.blockId) return;
             var pts = baseMeshPts.get(cand);
             var pN = projectPoints(pts, cf.nAxis);
             var pU = projectPoints(pts, cf.sideAxis);
@@ -1827,12 +2046,14 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
 
     function detectOutSign(frame, facadeMesh) {
       var boxes = facadeMesh.userData.attachedBoxMeshes;
-      if (boxes && boxes.length > 0) {
+      var hwPts = facadeMesh.userData.drawerHwPts;
+      if ((boxes && boxes.length > 0) || (hwPts && hwPts.length > 0)) {
         var sumN = 0, cnt = 0;
-        boxes.forEach(function (b) {
-          var pts = baseMeshPts.get(b);
+        (boxes || []).forEach(function (b) {
+          var pts = baseMeshPts.get(b) || [];
           for (var i = 0; i < pts.length; i++) { sumN += pts[i].dot(frame.nAxis); cnt++; }
         });
+        (hwPts || []).forEach(function (pt) { sumN += pt.dot(frame.nAxis); cnt++; });
         if (cnt > 0) {
           var avgBoxN = sumN / cnt;
           var facMidN = (frame.minN + frame.maxN) * 0.5;
@@ -1910,12 +2131,16 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
 
     function computeSlideDistance(facadeMesh, outDir) {
       var boxes = facadeMesh.userData.attachedBoxMeshes;
-      if (boxes && boxes.length > 0) {
+      var hwPts = facadeMesh.userData.drawerHwPts;
+      if ((boxes && boxes.length > 0) || (hwPts && hwPts.length > 0)) {
         var allPts = [];
-        boxes.forEach(function (b) { allPts = allPts.concat(baseMeshPts.get(b)); });
-        var bOut = projectPoints(allPts, outDir);
-        var depth = bOut[1] - bOut[0];
-        if (depth > 80) return Math.min(440, Math.max(180, Math.round(depth * 0.78)));
+        (boxes || []).forEach(function (b) { allPts = allPts.concat(baseMeshPts.get(b) || []); });
+        if (hwPts && hwPts.length > 0) allPts = allPts.concat(hwPts);
+        if (allPts.length > 0) {
+          var bOut = projectPoints(allPts, outDir);
+          var depth = bOut[1] - bOut[0];
+          if (depth > 80) return Math.min(440, Math.max(180, Math.round(depth * 0.78)));
+        }
       }
       return 320;
     }
@@ -1962,6 +2187,9 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
         _animQuat.setFromAxisAngle(r.rotAxisVec, r.openAngle * r.curOpen);
         r.pivotGroup.quaternion.copy(_animQuat);
       }
+      if (r.explodeOffset) {
+        r.pivotGroup.position.add(r.explodeOffset);
+      }
       updateRigHoles(r);
     }
 
@@ -1971,6 +2199,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
 
       rig.curOpen = 0;
       rig.targetOpen = 0;
+      if (rig.explodeOffset) rig.explodeOffset.set(0, 0, 0);
       rig.pivotGroup.quaternion.identity();
       rig.pivotGroup.position.copy(rig.pivotPos);
       rig.pivotGroup.updateMatrixWorld(true);
@@ -2021,6 +2250,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
 
       rig.mode = mode;
       rig.outSign = outSign;
+      rig.outDir = outDir.clone();
       rig.pivotPos.copy(pivot);
       rig.rotAxisVec.copy(rotAxisVec);
       rig.openAngle = openAngle;
@@ -2074,8 +2304,10 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       var rig = {
         mesh: mesh, meshes: rigMeshes, hwObjects: [], pivotGroup: pg,
         pivotPos: new THREE.Vector3(), invInitMat: new THREE.Matrix4(),
-        mode: mode, outSign: outSign, rotAxisVec: new THREE.Vector3(0, 1, 0),
+        mode: mode, outSign: outSign, outDir: outDir.clone(),
+        rotAxisVec: new THREE.Vector3(0, 1, 0),
         openAngle: 0, slideVec: new THREE.Vector3(),
+        explodeOffset: new THREE.Vector3(),
         curOpen: 0, targetOpen: 0, attachedHoles: attachedHoles
       };
       mesh.userData.rig = rig;
@@ -2084,10 +2316,24 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       return rig;
     }
 
-    // Привязка ТОЛЬКО чашек петель и фасадных креплений к фасадам
+    // Привязка чашек петель, фасадных креплений и металлических боковин ящиков (направляющие остаются на месте)
     function attachHardwareToRigs() {
       if (allHwObjects.length === 0 || animRigs.length === 0) return;
       rootGroup.updateMatrixWorld(true);
+
+      var rigMeshSet = new Set();
+      animRigs.forEach(function (rig) {
+        rig.meshes.forEach(function (rm) { rigMeshSet.add(rm); });
+      });
+      var carcassBoxes = [];
+      allMeshes.forEach(function (m) {
+        if (rigMeshSet.has(m)) return;
+        var pts = baseMeshPts.get(m) || [];
+        if (pts.length === 0) return;
+        var cb = new THREE.Box3().setFromPoints(pts);
+        cb.expandByScalar(2);
+        carcassBoxes.push({ box: cb, blockId: m.userData.blockId || 0 });
+      });
 
       var rigInfos = animRigs.map(function (rig) {
         var f = buildPanelFrame(rig.mesh);
@@ -2095,18 +2341,29 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
         var prOut = projectPoints(f.pts, outDir);
         var cups = getFacadeCupHoles(f);
         var fullBox = new THREE.Box3();
+        var meshBoxes = [];
         rig.meshes.forEach(function (rm) {
           var pts = baseMeshPts.get(rm) || [];
+          if (pts.length === 0) return;
+          var mb = new THREE.Box3().setFromPoints(pts);
           for (var i = 0; i < pts.length; i++) fullBox.expandByPoint(pts[i]);
+          mb.expandByScalar(4);
+          meshBoxes.push(mb);
         });
         var drwGrps = {};
         rig.meshes.forEach(function (rm) {
           if (rm.userData.drawerGroup > 0) drwGrps[rm.userData.drawerGroup] = true;
         });
+        if (rig.mesh.userData.linkedDrwGrps) {
+          Object.keys(rig.mesh.userData.linkedDrwGrps).forEach(function (dk) { drwGrps[dk] = true; });
+        }
+        if (rig.mesh.userData.drawerHwPts) {
+          rig.mesh.userData.drawerHwPts.forEach(function (pt) { fullBox.expandByPoint(pt); });
+        }
         return {
           rig: rig, frame: f, outDir: outDir,
           fMinOut: prOut[0], fMaxOut: prOut[1],
-          cups: cups, fullBox: fullBox, drwGrps: drwGrps
+          cups: cups, fullBox: fullBox, meshBoxes: meshBoxes, drwGrps: drwGrps
         };
       });
 
@@ -2128,7 +2385,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       allHwObjects.forEach(function (ho) {
         var u = ho.userData;
         var k = u.hwKind;
-        if (k === "hinge_arm" || k === "hinge_plate") return;
+        if (k === "hinge_arm" || k === "hinge_plate" || k === "slide") return;
         var targetRig = null;
 
         if (u.facadeGroup > 0) {
@@ -2180,10 +2437,10 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
               }
             }
           }
-        } else if (!targetRig && u.drawerGroup > 0 && k === "fastener") {
+        } else if (!targetRig && u.drawerGroup > 0 && k !== "slide" && k !== "hinge" && k !== "hinge_arm" && k !== "hinge_cup" && k !== "hinge_plate" && k !== "leg" && k !== "hanger" && k !== "lift" && k !== "lift_fac") {
           for (var d = 0; d < rigInfos.length; d++) {
             var rd = rigInfos[d];
-            if (rd.rig.mode === "slide" && rd.drwGrps[u.drawerGroup] && rd.fullBox.distanceToPoint(u.center) < 25) {
+            if (rd.rig.mode === "slide" && rd.drwGrps[u.drawerGroup]) {
               targetRig = rd.rig;
               break;
             }
@@ -2197,6 +2454,36 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           }
         }
 
+        if (!targetRig && (k === "fastener" || k === "confirmat")) {
+          var touchesCarcass = false;
+          for (var ci = 0; ci < carcassBoxes.length; ci++) {
+            var cb = carcassBoxes[ci];
+            if (u.blockId && cb.blockId && u.blockId !== cb.blockId) continue;
+            if (cb.box.containsPoint(u.center)) { touchesCarcass = true; break; }
+          }
+          if (!touchesCarcass) {
+            var bestDrwDist = 12;
+            for (var d2 = 0; d2 < rigInfos.length; d2++) {
+              var rd2 = rigInfos[d2];
+              if (rd2.rig.mode !== "slide") continue;
+              var rBlk = rd2.rig.mesh.userData.blockId || 0;
+              if (u.blockId && rBlk && u.blockId !== rBlk) continue;
+              if (rd2.fullBox.distanceToPoint(u.center) > 15) continue;
+              var minMd = Infinity;
+              for (var mbI = 0; mbI < rd2.meshBoxes.length; mbI++) {
+                if (rd2.meshBoxes[mbI].intersectsBox(u.box)) {
+                  var md = rd2.meshBoxes[mbI].distanceToPoint(u.center);
+                  if (md < minMd) minMd = md;
+                }
+              }
+              if (minMd < bestDrwDist) {
+                bestDrwDist = minMd;
+                targetRig = rd2.rig;
+              }
+            }
+          }
+        }
+
         if (targetRig) {
           u.ownerMesh = targetRig.mesh;
           targetRig.hwObjects.push(ho);
@@ -2205,7 +2492,13 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
       });
     }
 
-    // Объединение неподвижной фурнитуры по блокам (быстрый рендер + чистое скрытие при изоляции блока)
+    // Объединение неподвижной фурнитуры по блокам (с сохранением ссылок для поэтапной разборки)
+    var staticHwItemsByBlock = {};
+    var explodeHwGroup = new THREE.Group();
+    explodeHwGroup.visible = false;
+    hwGroup.add(explodeHwGroup);
+    var activeExplodeStaticBlk = -1;
+
     function batchStaticHardware() {
       if (allHwObjects.length === 0) return;
       rootGroup.updateMatrixWorld(true);
@@ -2217,7 +2510,9 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
 
       for (var i = 0; i < allHwObjects.length; i++) {
         var ho = allHwObjects[i];
-        if (ho.userData && ho.userData.ownerMesh) {
+        var u = ho.userData || {};
+        var keepSeparate = !!(u.ownerMesh || u.hwKind === "confirmat" || u.hwKind === "hinge_arm" || u.hwKind === "hinge_plate");
+        if (keepSeparate) {
           ho.traverse(function (ch) {
             if (ch.isMesh) {
               ch.userData.origHwMat = ch.material;
@@ -2227,12 +2522,14 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
             }
           });
           dynamicHw.push(ho);
+          if (u.hwKind === "confirmat" && !u.ownerMesh) confirmatHwObjects.push(ho);
+          if (!u.ownerMesh) movableHwObjects.push(ho);
           continue;
         }
-        var bk = (ho.userData && ho.userData.blockId) || 0;
+        var bk = u.blockId || 0;
         if (!byBlock[bk]) byBlock[bk] = { faceBuckets: {}, edgeChunks: [], edgeTotal: 0 };
         var blkRec = byBlock[bk];
-        var kind = (ho.userData && ho.userData.hwKind) || "fastener";
+        var kind = u.hwKind || "fastener";
         if (!blkRec.faceBuckets[kind]) blkRec.faceBuckets[kind] = { chunks: [], total: 0 };
         var bucket = blkRec.faceBuckets[kind];
 
@@ -2282,6 +2579,16 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           }
         });
 
+        ho.traverse(function (ch) {
+          if (ch.isMesh) {
+            ch.userData.origHwMat = ch.material;
+            allHwMeshesForStyle.push(ch);
+          } else if (ch.isLineSegments || ch.type === "LineSegments") {
+            allHwLinesForStyle.push(ch);
+          }
+        });
+        if (!staticHwItemsByBlock[bk]) staticHwItemsByBlock[bk] = [];
+        staticHwItemsByBlock[bk].push(ho);
         hwGroup.remove(ho);
       }
 
@@ -2459,14 +2766,14 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
     document.getElementById("mdl-dims").textContent = Math.round(size.x) + " × " + Math.round(size.y) + " × " + Math.round(size.z) + " мм";
     // --- КОНЕЦ ЧАСТИ 2 ИЗ 3 (нажмите Enter и вставьте Часть 3) ---
 	// --- НАЧАЛО ЧАСТИ 3 ИЗ 3 ---
-    // --- Пол: сетка, матовый ламинат и плитка + цвет + поворот 0/90/180/270° + тени ---
+    // --- Пол: сетка, матовый ламинат/плитка + цвет + поворот 0/90/180/270° + тени ---
     var maxDim = Math.max(size.x, size.y, size.z, 500);
     var gridSize = Math.ceil((maxDim * 2.2) / 500) * 500;
     var grid = new THREE.GridHelper(gridSize, Math.round(gridSize / 100), 0x94a3b8, 0xcbd5e1);
     grid.position.y = -0.5;
     scene.add(grid);
 
-    var floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0, transparent: true, opacity: 1, side: THREE.DoubleSide });
+    var floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.90, metalness: 0.0, transparent: true, opacity: 1, side: THREE.DoubleSide });
     var floorGeo = new THREE.PlaneGeometry(gridSize, gridSize);
     floorGeo.rotateX(-Math.PI / 2);
     var floorMesh = new THREE.Mesh(floorGeo, floorMat);
@@ -2484,7 +2791,7 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
     var DEFAULT_FLOOR_COLORS = {
       lam_light: "#ccae88",
       lam_dark: "#74543a",
-      tile_light: "#bab6ae",
+      tile_light: "#b5b0a6",
       tile_dark: "#5c626c"
     };
     var floorColors = {
@@ -2543,18 +2850,21 @@ var drawHwEdgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: 
           ctx.beginPath(); ctx.moveTo(jointX, y0); ctx.lineTo(jointX, y0 + rowH); ctx.stroke();
         }
       } else {
-       var grout = scaleHex(hex, lum > 130 ? 0.68 : 0.58);
-ctx.fillStyle = grout;
-ctx.fillRect(0, 0, sz, sz);
-var cells = 2, gap = 4, cellSz = sz / cells;
-for (var cy = 0; cy < cells; cy++) {
-  for (var cx = 0; cx < cells; cx++) {
-    var td = Math.round((rnd() - 0.5) * 14);
+        var grout = scaleHex(hex, lum > 130 ? 0.60 : 0.52);
+        ctx.fillStyle = grout;
+        ctx.fillRect(0, 0, sz, sz);
+        var cells = 2, gap = 5, cellSz = sz / cells;
+        for (var cy = 0; cy < cells; cy++) {
+          for (var cx = 0; cx < cells; cx++) {
+            var td = Math.round((rnd() - 0.5) * 14);
             var tx = cx * cellSz + gap * 0.5, ty = cy * cellSz + gap * 0.5, tw = cellSz - gap;
             ctx.fillStyle = "rgb(" + Math.max(0, Math.min(255, baseRgb[0] + td)) + "," + Math.max(0, Math.min(255, baseRgb[1] + td)) + "," + Math.max(0, Math.min(255, baseRgb[2] + td)) + ")";
             ctx.fillRect(tx, ty, tw, tw);
-            for (var sp = 0; sp < 140; sp++) {
-              ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.045)";
+            ctx.strokeStyle = "rgba(0,0,0,0.09)";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(tx + 0.75, ty + 0.75, tw - 1.5, tw - 1.5);
+            for (var sp = 0; sp < 150; sp++) {
+              ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.055)";
               ctx.fillRect(tx + rnd() * tw, ty + rnd() * tw, 2 + rnd() * 6, 2 + rnd() * 6);
             }
           }
@@ -2635,7 +2945,8 @@ for (var cy = 0; cy < cells; cy++) {
         floorMesh.visible = true;
         shadowCatcher.visible = false;
         floorMat.map = makeFloorTexture(floorStyle, floorColors[floorStyle]);
-        floorMat.roughness = (floorStyle === "tile_light" || floorStyle === "tile_dark") ? 0.84 : 0.88;
+        floorMat.color.setHex(floorStyle === "tile_light" ? 0xd8d8d8 : 0xffffff);
+        floorMat.roughness = (floorStyle === "tile_light" || floorStyle === "tile_dark") ? 0.94 : 0.88;
         floorMat.metalness = 0.0;
         floorMat.opacity = op;
         floorMat.transparent = op < 0.995;
@@ -2652,19 +2963,18 @@ for (var cy = 0; cy < cells; cy++) {
       var rad = (lightAngle * Math.PI) / 180;
       var lDist = shExtent * 2.1;
       dir1.position.set(Math.sin(rad) * lDist, targetY + shExtent * 1.65, Math.cos(rad) * lDist);
-        dir1Fill.position.copy(dir1.position);
-        dir2.position.set(-Math.sin(rad) * lDist * 0.85, targetY + shExtent * 0.6, -Math.cos(rad) * lDist * 0.85);
+      dir1Fill.position.copy(dir1.position);
+      dir2.position.set(-Math.sin(rad) * lDist * 0.85, targetY + shExtent * 0.6, -Math.cos(rad) * lDist * 0.85);
 
-        var hasShadows = !drawingMode && shadowsEnabled && shadowStr > 0 && sun > 0.02;
-        var k = hasShadows ? Math.pow(s, 1.4) : 0;
-        var sunTotal = sun * (0.68 + k * 0.42);
-        hemiLight.intensity = b * (0.94 - k * 0.30);
-        dir1.intensity = sunTotal * k;
-        dir1Fill.intensity = sunTotal * (1 - k);
-        dir2.intensity = b * (0.28 - k * 0.14);
-        dir1.castShadow = hasShadows;
-        renderer.shadowMap.enabled = hasShadows;
-      
+      var hasShadows = !drawingMode && shadowsEnabled && shadowStr > 0 && sun > 0.02;
+      var k = hasShadows ? Math.pow(s, 1.4) : 0;
+      var sunTotal = sun * (0.68 + k * 0.42);
+      hemiLight.intensity = b * (0.94 - k * 0.30);
+      dir1.intensity = sunTotal * k;
+      dir1Fill.intensity = sunTotal * (1 - k);
+      dir2.intensity = b * (0.28 - k * 0.14);
+      dir1.castShadow = hasShadows;
+      renderer.shadowMap.enabled = hasShadows;
 
       var lb = document.getElementById("light-bright");
       var lbv = document.getElementById("light-bright-val");
@@ -2714,6 +3024,798 @@ for (var cy = 0; cy < cells; cy++) {
     var darkTheme = false;
     var selectedMesh = null;
 
+    // --- Поэтапная разборка и сборка изолированного блока ---
+    var explodePlan = null;
+    var explodeProgress = 0;
+    var explodeTarget = 0;
+    var _expVec = new THREE.Vector3();
+
+    function smoothStep01(t) {
+      var c = Math.max(0, Math.min(1, t));
+      return c * c * c * (c * (c * 6 - 15) + 10);
+    }
+
+    function updateExplodeUi() {
+      var show = isolatedBlockId > 0;
+      var box = document.getElementById("explode-box");
+      var btnTop = document.getElementById("btn-explode-top");
+      var btnSide = document.getElementById("btn-explode-blk");
+      var rng = document.getElementById("explode-range");
+      var val = document.getElementById("explode-val");
+      var stg = document.getElementById("explode-stage");
+      if (box) box.style.display = show ? "flex" : "none";
+      if (btnTop) btnTop.style.display = show ? "inline-block" : "none";
+      var isDis = explodeTarget >= 0.5 || explodeProgress >= 0.5;
+      if (btnTop) {
+        btnTop.textContent = isDis ? "Собрать блок" : "Разобрать блок";
+        btnTop.classList.toggle("active", isDis);
+      }
+      if (btnSide) {
+        btnSide.textContent = isDis ? "Собрать блок" : "Разобрать блок";
+        btnSide.classList.toggle("active", isDis);
+      }
+      var pct = Math.round(explodeProgress * 100);
+      if (rng) rng.value = pct;
+      if (val) val.textContent = pct + "%";
+      if (stg) {
+        if (!explodePlan || explodeProgress <= 0.005) {
+          stg.textContent = "Блок собран";
+        } else if (explodeProgress >= 0.995) {
+          stg.textContent = "Блок разобран (дно и эксцентрики на месте)";
+        } else {
+          var curLabel = "";
+          for (var i = 0; i < explodePlan.steps.length; i++) {
+            var st = explodePlan.steps[i];
+            if (explodeProgress >= st.t0 && explodeProgress <= st.t1 + 0.0001) {
+              curLabel = st.label;
+              break;
+            }
+          }
+          stg.textContent = curLabel || "Поэтапная разборка...";
+        }
+      }
+    }
+
+    function clearExplodeHwGroup() {
+      while (explodeHwGroup.children.length > 0) {
+        var ch = explodeHwGroup.children[0];
+        if (ch.userData && ch.userData.basePos) ch.position.copy(ch.userData.basePos);
+        if (ch.userData) ch.userData.explodeBlockId = 0;
+        explodeHwGroup.remove(ch);
+      }
+      explodeHwGroup.visible = false;
+      activeExplodeStaticBlk = -1;
+    }
+
+    function resetExplode(silent) {
+      if (explodePlan) {
+        explodeProgress = 0;
+        explodeTarget = 0;
+        applyExplodeProgress(0);
+        explodePlan.movingHw.forEach(function (item) {
+          if (item.ho && item.ho.userData) item.ho.userData.explodeBlockId = 0;
+        });
+        explodePlan = null;
+      } else {
+        explodeProgress = 0;
+        explodeTarget = 0;
+      }
+      clearExplodeHwGroup();
+      if (isolatedBlockId > 0 && staticHwByBlock[isolatedBlockId]) {
+        staticHwByBlock[isolatedBlockId].visible = !!showHw;
+      }
+      updateExplodeUi();
+      if (!silent) markShadowDirty();
+    }
+
+    function distToPanelFrame(pt, f) {
+      var pN = pt.dot(f.nAxis);
+      var pU = pt.dot(f.sideAxis);
+      var pY = pt.y;
+      var dN = pN < f.minN ? (f.minN - pN) : (pN > f.maxN ? (pN - f.maxN) : 0);
+      var dU = pU < f.minU ? (f.minU - pU) : (pU > f.maxU ? (pU - f.maxU) : 0);
+      var dY = pY < f.minY ? (f.minY - pY) : (pY > f.maxY ? (pY - f.maxY) : 0);
+      return Math.sqrt(dN * dN + dU * dU + dY * dY);
+    }
+
+    function assignBlockHolesToPanels(blkId, carcassList, movingList) {
+      if (!holesMesh || !holeBaseMats || holeBaseMats.length === 0) return;
+      holesMesh.frustumCulled = false;
+      var movingByMesh = new Map();
+      for (var mi = 0; mi < movingList.length; mi++) {
+        movingList[mi].holeIndices = [];
+        movingByMesh.set(movingList[mi].mesh, movingList[mi]);
+      }
+      var panelInfos = [];
+      for (var ci = 0; ci < carcassList.length; ci++) {
+        var cm = carcassList[ci];
+        var pts = baseMeshPts.get(cm);
+        if (!pts || pts.length === 0) continue;
+        panelInfos.push({
+          mesh: cm,
+          f: buildPanelFrame(cm),
+          movingEntry: movingByMesh.get(cm) || null
+        });
+      }
+      if (panelInfos.length === 0) return;
+
+      var cPt = new THREE.Vector3();
+      var aVec = new THREE.Vector3();
+      var aDir = new THREE.Vector3();
+      var p1 = new THREE.Vector3();
+      var p2 = new THREE.Vector3();
+      var sPt = new THREE.Vector3();
+      var sampleTs = [0.1, 0.3, 0.5, 0.7, 0.9];
+
+      for (var hi = 0; hi < holeBaseMats.length; hi++) {
+        if (holeOwnerMesh[hi]) continue;
+        if (holeBlockIds[hi] && blkId && holeBlockIds[hi] !== blkId) continue;
+        var me = holeBaseMats[hi].elements;
+        cPt.set(me[12], me[13], me[14]);
+        aVec.set(me[4], me[5], me[6]);
+        var aLen = aVec.length();
+        if (aLen > 1e-5) aDir.copy(aVec).divideScalar(aLen);
+        else aDir.set(0, 1, 0);
+        p1.copy(cPt).addScaledVector(aVec, -0.5);
+        p2.copy(cPt).addScaledVector(aVec, 0.5);
+
+        var bestInPanel = null;
+        var bestInCnt = 0;
+        var bestInCDist = Infinity;
+        var bestInAlign = -1;
+
+        var bestNearPanel = null;
+        var bestNearDist = Infinity;
+        var bestNearAlign = -1;
+
+        for (var pi = 0; pi < panelInfos.length; pi++) {
+          var pd = panelInfos[pi];
+          var pf = pd.f;
+          var inCnt = 0;
+          for (var ti = 0; ti < sampleTs.length; ti++) {
+            sPt.copy(p1).addScaledVector(aVec, sampleTs[ti]);
+            if (distToPanelFrame(sPt, pf) <= 0.85) inCnt++;
+          }
+          var dC = distToPanelFrame(cPt, pf);
+          var dEnd = Math.min(distToPanelFrame(p1, pf), distToPanelFrame(p2, pf));
+          var dMin = Math.min(dC, dEnd);
+          var align = Math.abs(aDir.dot(pf.nAxis));
+
+          if (inCnt > 0) {
+            var betterIn = (inCnt > bestInCnt) ||
+              (inCnt === bestInCnt && dC < bestInCDist - 0.2) ||
+              (inCnt === bestInCnt && Math.abs(dC - bestInCDist) <= 0.2 && align > bestInAlign);
+            if (betterIn) {
+              bestInCnt = inCnt;
+              bestInCDist = dC;
+              bestInAlign = align;
+              bestInPanel = pd;
+            }
+          }
+          var betterNear = (dMin < bestNearDist - 1.5) ||
+            (Math.abs(dMin - bestNearDist) <= 1.5 && align > bestNearAlign);
+          if (betterNear) {
+            bestNearDist = dMin;
+            bestNearAlign = align;
+            bestNearPanel = pd;
+          }
+        }
+
+        var chosen = bestInPanel || (bestNearDist <= 22.0 ? bestNearPanel : null);
+        if (chosen) {
+          if (!holeBlockIds[hi] && blkId) holeBlockIds[hi] = blkId;
+          if (chosen.movingEntry) {
+            chosen.movingEntry.holeIndices.push(hi);
+          }
+        }
+      }
+    }
+
+    function assignBlockHardwareToPanels(blkId, blkBox, carcassList, movingList, movingHwList, roleSets) {
+      clearExplodeHwGroup();
+      activeExplodeStaticBlk = blkId;
+      var candItems = (staticHwItemsByBlock[blkId] || []).slice();
+      var rootItems = staticHwItemsByBlock[0] || [];
+      for (var ri = 0; ri < rootItems.length; ri++) {
+        if (blkBox.containsPoint(rootItems[ri].userData.center)) {
+          candItems.push(rootItems[ri]);
+        }
+      }
+      if (candItems.length === 0) return;
+
+      var movingByMesh = new Map();
+      for (var mi = 0; mi < movingList.length; mi++) {
+        movingByMesh.set(movingList[mi].mesh, movingList[mi]);
+      }
+      var panelInfos = [];
+      for (var ci = 0; ci < carcassList.length; ci++) {
+        var cm = carcassList[ci];
+        var pts = baseMeshPts.get(cm);
+        if (!pts || pts.length === 0) continue;
+        var role = 1;
+        if (roleSets.horiz.has(cm)) role = 3;
+        else if (roleSets.side.has(cm)) role = 2;
+        panelInfos.push({
+          mesh: cm,
+          f: buildPanelFrame(cm),
+          role: role,
+          movingEntry: movingByMesh.get(cm) || null
+        });
+      }
+
+      for (var hi = 0; hi < candItems.length; hi++) {
+        var ho = candItems[hi];
+        var u = ho.userData;
+        ho.position.copy(u.basePos);
+        ho.visible = true;
+        u.explodeBlockId = blkId;
+        explodeHwGroup.add(ho);
+
+        var k = u.hwKind;
+        if (k !== "fastener" && k !== "hinge") continue;
+        if (panelInfos.length === 0) continue;
+
+        var bestPenPanel = null;
+        var bestPenRole = -1;
+        var bestPenVol = 0;
+        var bestNearPanel = null;
+        var bestNearRole = -1;
+        var bestNearDist = Infinity;
+
+        for (var pi = 0; pi < panelInfos.length; pi++) {
+          var pd = panelInfos[pi];
+          var pf = pd.f;
+          var hN = projectPoints(u.pts, pf.nAxis);
+          var hU = projectPoints(u.pts, pf.sideAxis);
+          var hY = projectPoints(u.pts, UP);
+
+          var ovN = Math.min(pf.maxN, hN[1]) - Math.max(pf.minN, hN[0]);
+          var ovU = Math.min(pf.maxU, hU[1]) - Math.max(pf.minU, hU[0]);
+          var ovY = Math.min(pf.maxY, hY[1]) - Math.max(pf.minY, hY[0]);
+
+          var gapN = Math.max(0, Math.max(pf.minN - hN[1], hN[0] - pf.maxN));
+          var gapU = Math.max(0, Math.max(pf.minU - hU[1], hU[0] - pf.maxU));
+          var gapY = Math.max(0, Math.max(pf.minY - hY[1], hY[0] - pf.maxY));
+          var gap3D = Math.sqrt(gapN * gapN + gapU * gapU + gapY * gapY);
+
+          if (ovN > 0.4 && ovU > 0.4 && ovY > 0.4) {
+            var minOv = Math.min(ovN, ovU, ovY);
+            var penVol = ovN * ovU * ovY;
+            var effRole = (pd.role === 3 && minOv < 2.0) ? 1 : pd.role;
+            var betterPen = (effRole > bestPenRole) ||
+              (effRole === bestPenRole && penVol > bestPenVol);
+            if (betterPen) {
+              bestPenRole = effRole;
+              bestPenVol = penVol;
+              bestPenPanel = pd;
+            }
+          }
+
+          if (gap3D <= 4.5) {
+            var betterNear = (gap3D < bestNearDist - 0.8) ||
+              (Math.abs(gap3D - bestNearDist) <= 0.8 && pd.role > bestNearRole);
+            if (betterNear) {
+              bestNearDist = gap3D;
+              bestNearRole = pd.role;
+              bestNearPanel = pd;
+            }
+          }
+        }
+
+        var chosen = bestPenPanel || bestNearPanel;
+        if (chosen && chosen.movingEntry) {
+          movingHwList.push({
+            ho: ho,
+            basePos: u.basePos.clone(),
+            step1Idx: chosen.movingEntry.stepIdx,
+            vec1: chosen.movingEntry.vec.clone(),
+            delayHalf: false,
+            step2Idx: -1,
+            vec2: null
+          });
+        }
+      }
+    }
+
+    function buildBlockExplodePlan(blkId) {
+      if (!blkId) return null;
+      var blkMeshes = allMeshes.filter(function (m) { return m.userData.blockId === blkId; });
+      if (blkMeshes.length === 0) return null;
+
+      var rigSet = new Set();
+      var rigMeshesSet = new Set();
+      blkMeshes.forEach(function (m) {
+        var ctrl = getControlMesh(m);
+        if (ctrl && ctrl.userData.blockId === blkId && ctrl.userData.rig) {
+          rigSet.add(ctrl.userData.rig);
+        }
+      });
+      var blkRigs = [];
+      rigSet.forEach(function (r) {
+        blkRigs.push(r);
+        r.meshes.forEach(function (rm) { rigMeshesSet.add(rm); });
+      });
+
+      var carcass = blkMeshes.filter(function (m) { return !rigMeshesSet.has(m); });
+      var refList = carcass.length > 0 ? carcass : blkMeshes;
+
+      // Определяем фасадное направление блока
+      var frontDir = new THREE.Vector3(0, 0, 0);
+      blkRigs.forEach(function (r) {
+        if (r.outDir) frontDir.add(r.outDir);
+      });
+      if (frontDir.lengthSq() < 0.05) {
+        var allPtsTmp = [];
+        refList.forEach(function (m) { allPtsTmp = allPtsTmp.concat(baseMeshPts.get(m) || []); });
+        var tmpCtr = new THREE.Vector3();
+        new THREE.Box3().setFromPoints(allPtsTmp).getCenter(tmpCtr);
+        for (var bi = 0; bi < carcass.length; bi++) {
+          if (carcass[bi].userData.isBackPanel) {
+            var bPts = baseMeshPts.get(carcass[bi]) || [];
+            var bCtr = new THREE.Vector3();
+            new THREE.Box3().setFromPoints(bPts).getCenter(bCtr);
+            var toFront = tmpCtr.clone().sub(bCtr);
+            toFront.y = 0;
+            if (toFront.lengthSq() > 1) { frontDir.copy(toFront.normalize()); break; }
+          }
+        }
+      }
+      if (frontDir.lengthSq() < 0.05) {
+        var camFlat = camera.position.clone().sub(controls.target);
+        camFlat.y = 0;
+        if (Math.abs(camFlat.x) > Math.abs(camFlat.z)) frontDir.set(camFlat.x >= 0 ? 1 : -1, 0, 0);
+        else frontDir.set(0, 0, camFlat.z >= 0 ? 1 : -1);
+      } else {
+        frontDir.y = 0;
+        if (Math.abs(frontDir.x) > Math.abs(frontDir.z)) frontDir.set(frontDir.x >= 0 ? 1 : -1, 0, 0);
+        else frontDir.set(0, 0, frontDir.z >= 0 ? 1 : -1);
+      }
+      var rightDir = new THREE.Vector3().crossVectors(UP, frontDir).normalize();
+
+      var refPts = [];
+      refList.forEach(function (m) { refPts = refPts.concat(baseMeshPts.get(m) || []); });
+      var prRAll = projectPoints(refPts, rightDir);
+      var prYAll = projectPoints(refPts, UP);
+      var prFAll = projectPoints(refPts, frontDir);
+      var minR = prRAll[0], maxR = prRAll[1], spanR = Math.max(100, maxR - minR);
+      var minY = prYAll[0], maxY = prYAll[1], spanY = Math.max(100, maxY - minY);
+      var minF = prFAll[0], maxF = prFAll[1], spanF = Math.max(100, maxF - minF);
+      var blkBox = new THREE.Box3().setFromPoints(refPts);
+      blkBox.expandByScalar(25);
+
+      var drawerRigs = [];
+      var doorRigs = [];
+      blkRigs.forEach(function (r) {
+        if (r.mode === "slide" || r.mesh.userData.isDrawerFront) drawerRigs.push(r);
+        else doorRigs.push(r);
+      });
+
+      var shelves = [];
+      var leftPanels = [];
+      var rightPanels = [];
+      var topPanels = [];
+      var backPanels = [];
+      var bottomPanels = [];
+
+      carcass.forEach(function (m) {
+        var pts = baseMeshPts.get(m) || [];
+        if (pts.length === 0) return;
+        var pR = projectPoints(pts, rightDir);
+        var pY = projectPoints(pts, UP);
+        var pF = projectPoints(pts, frontDir);
+        var wR = pR[1] - pR[0], wY = pY[1] - pY[0], wF = pF[1] - pF[0];
+        var nLow = String(m.userData.name || "").toLowerCase();
+
+        if (m.userData.isBackPanel || (wF <= 22 && wR > 90 && wY > 90 && pF[0] <= minF + 50)) {
+          backPanels.push(m);
+          return;
+        }
+        if (nLow.indexOf("цокол") !== -1 || nLow.indexOf("plinth") !== -1) {
+          return;
+        }
+        // Дно остаётся на месте как база сборки
+        var isBottom = (wY <= 48 && pY[0] <= minY + 45) || (nLow.indexOf("дно") !== -1 && pY[0] < minY + spanY * 0.35);
+        if (isBottom) {
+          bottomPanels.push(m);
+          return;
+        }
+
+        // Левая и правая боковины
+        var isVertSide = (wR <= 48 && wY > 80 && wF > 80);
+        if (isVertSide && pR[0] <= minR + 45) {
+          leftPanels.push(m);
+          return;
+        }
+        if (isVertSide && pR[1] >= maxR - 45) {
+          rightPanels.push(m);
+          return;
+        }
+
+        // Крыша, верхний горизонт, верхние лаги и царги
+        var isTopHoriz = (wY <= 48 && pY[1] >= maxY - 45);
+        var isTopRail = (pY[1] >= maxY - 55 && wY <= 160 && (wF <= 48 || wY <= 48) && (nLow.indexOf("царг") !== -1 || nLow.indexOf("лаг") !== -1 || nLow.indexOf("связ") !== -1 || nLow.indexOf("крыш") !== -1 || nLow.indexOf("планк") !== -1 || nLow.indexOf("верх") !== -1 || pY[0] >= maxY - 140));
+        if (isTopHoriz || isTopRail) {
+          topPanels.push(m);
+          return;
+        }
+
+        // Внутренние полки и горизонты
+        if (wY <= 48 && pY[0] > minY + 45 && pY[1] < maxY - 45 && wR > 80 && wF > 80) {
+          shelves.push(m);
+          return;
+        }
+      });
+
+      // Поиск конфирматов, связанных с каждой отходящей панелью
+      var usedConf = new Set();
+      function findConfirmatsForPanels(panels, moveDir) {
+        var matched = [];
+        if (!panels || panels.length === 0) return matched;
+        var pBoxes = panels.map(function (pm) {
+          var b = new THREE.Box3().setFromPoints(baseMeshPts.get(pm) || []);
+          b.expandByScalar(10);
+          return b;
+        });
+        for (var ci = 0; ci < confirmatHwObjects.length; ci++) {
+          var ho = confirmatHwObjects[ci];
+          if (usedConf.has(ho)) continue;
+          var u = ho.userData;
+          if (u.blockId && u.blockId !== blkId) continue;
+          if (!u.blockId && !blkBox.containsPoint(u.center)) continue;
+          if (u.axisWorld && Math.abs(u.axisWorld.dot(moveDir)) < 0.65) continue;
+          var hit = false;
+          for (var bi = 0; bi < pBoxes.length; bi++) {
+            if (pBoxes[bi].intersectsBox(u.box)) { hit = true; break; }
+          }
+          if (hit) {
+            usedConf.add(ho);
+            matched.push(ho);
+          }
+        }
+        return matched;
+      }
+
+      var leftDir = rightDir.clone().multiplyScalar(-1);
+      var rightMoveDir = rightDir.clone();
+      var topDir = UP.clone();
+      var botDir = UP.clone().multiplyScalar(-1);
+      var backDir = frontDir.clone().multiplyScalar(-1);
+
+      function findBottomConfirmatsForSides(sidePanels) {
+        var matched = [];
+        if (!sidePanels || sidePanels.length === 0) return matched;
+        var sBoxes = sidePanels.map(function (pm) {
+          var b = new THREE.Box3().setFromPoints(baseMeshPts.get(pm) || []);
+          b.expandByScalar(12);
+          return b;
+        });
+        var bBoxes = bottomPanels.map(function (pm) {
+          var b = new THREE.Box3().setFromPoints(baseMeshPts.get(pm) || []);
+          b.expandByScalar(12);
+          return b;
+        });
+        for (var ci = 0; ci < confirmatHwObjects.length; ci++) {
+          var ho = confirmatHwObjects[ci];
+          if (usedConf.has(ho)) continue;
+          var u = ho.userData;
+          if (u.blockId && u.blockId !== blkId) continue;
+          if (!u.blockId && !blkBox.containsPoint(u.center)) continue;
+          if (u.axisWorld && Math.abs(u.axisWorld.dot(UP)) < 0.65) continue;
+          var nearBottom = false;
+          if (bBoxes.length > 0) {
+            for (var bi = 0; bi < bBoxes.length; bi++) {
+              if (bBoxes[bi].intersectsBox(u.box)) { nearBottom = true; break; }
+            }
+          } else {
+            nearBottom = (u.center.y <= minY + 95);
+          }
+          if (!nearBottom) continue;
+          var hitSide = false;
+          for (var si = 0; si < sBoxes.length; si++) {
+            if (sBoxes[si].intersectsBox(u.box)) { hitSide = true; break; }
+          }
+          if (hitSide) {
+            usedConf.add(ho);
+            matched.push(ho);
+          }
+        }
+        return matched;
+      }
+
+      var leftConf = findConfirmatsForPanels(leftPanels, leftDir);
+      var leftBotConf = findBottomConfirmatsForSides(leftPanels);
+      var rightConf = findConfirmatsForPanels(rightPanels, rightMoveDir);
+      var rightBotConf = findBottomConfirmatsForSides(rightPanels);
+      var topConf = findConfirmatsForPanels(topPanels, topDir);
+      var backConf = findConfirmatsForPanels(backPanels, backDir);
+
+      // Плечи петель и ответные планки рядом с распашными фасадами отводим вместе с фасадами
+      var doorHinges = [];
+      if (doorRigs.length > 0) {
+        var doorBoxes = doorRigs.map(function (r) {
+          var b = new THREE.Box3();
+          r.meshes.forEach(function (rm) {
+            (baseMeshPts.get(rm) || []).forEach(function (pt) { b.expandByPoint(pt); });
+          });
+          b.expandByScalar(95);
+          return b;
+        });
+        for (var hi = 0; hi < movableHwObjects.length; hi++) {
+          var mho = movableHwObjects[hi];
+          var mu = mho.userData;
+          if (mu.hwKind !== "hinge_arm" && mu.hwKind !== "hinge_plate") continue;
+          if (mu.blockId && mu.blockId !== blkId) continue;
+          if (!mu.blockId && !blkBox.containsPoint(mu.center)) continue;
+          for (var di = 0; di < doorBoxes.length; di++) {
+            if (doorBoxes[di].intersectsBox(mu.box)) {
+              doorHinges.push(mho);
+              break;
+            }
+          }
+        }
+      }
+
+      var steps = [];
+      var movingRigs = [];
+      var movingMeshes = [];
+      var movingHw = [];
+      function addStep(label, weight) {
+        var idx = steps.length;
+        steps.push({ label: label, w: weight || 1, t0: 0, t1: 1 });
+        return idx;
+      }
+
+      function registerMovingPanels(list, vec, stepIdx) {
+        list.forEach(function (pm) {
+          attachDynamicEdge(pm);
+          movingMeshes.push({
+            mesh: pm,
+            basePos: pm.userData.basePos.clone(),
+            vec: vec.clone(),
+            holeIndices: [],
+            stepIdx: stepIdx
+          });
+        });
+      }
+
+      var distFront = Math.min(340, Math.max(190, Math.round(spanF * 0.62)));
+      var distSide = Math.min(250, Math.max(165, Math.round(spanR * 0.34)));
+      var distTop = Math.min(210, Math.max(145, Math.round(spanY * 0.24)));
+      var distBack = Math.min(220, Math.max(150, Math.round(spanF * 0.38)));
+      var distConf = 95;
+
+      // 1. Фасады открываются и отодвигаются вместе с петлями (сначала освобождают проём)
+      if (doorRigs.length > 0) {
+        var stDoor = addStep("Открытие и отвод фасадов с петлями", 2.2);
+        var doorShift = frontDir.clone().multiplyScalar(distFront);
+        doorRigs.forEach(function (r) {
+          movingRigs.push({ rig: r, isDrawer: false, stepIdx: stDoor, slideVec: doorShift.clone() });
+        });
+        doorHinges.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stDoor, vec1: doorShift.clone(), delayHalf: true,
+            step2Idx: -1, vec2: null
+          });
+        });
+      }
+
+      // 2. Ящики с фасадами выдвигаются (уже после открытия дверей, если они есть)
+      if (drawerRigs.length > 0) {
+        var stDrw = addStep("Выдвижение ящиков с фасадами");
+        drawerRigs.forEach(function (r) {
+          movingRigs.push({ rig: r, isDrawer: true, stepIdx: stDrw, slideVec: new THREE.Vector3() });
+        });
+      }
+
+      // 3. Левая боковина (сначала выкручиваются боковые и нижние конфирматы)
+      if (leftPanels.length > 0) {
+        var stLConf = -1;
+        if (leftConf.length > 0 || leftBotConf.length > 0) stLConf = addStep("Выкручивание конфирматов левой боковины");
+        var stLeft = addStep("Отвод левой боковины");
+        var leftVec = leftDir.clone().multiplyScalar(distSide);
+        registerMovingPanels(leftPanels, leftVec, stLeft);
+        leftConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stLConf, vec1: leftDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stLeft, vec2: leftVec.clone()
+          });
+        });
+        leftBotConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stLConf, vec1: botDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: -1, vec2: null
+          });
+        });
+      }
+
+      // 4. Правая боковина (сначала выкручиваются боковые и нижние конфирматы)
+      if (rightPanels.length > 0) {
+        var stRConf = -1;
+        if (rightConf.length > 0 || rightBotConf.length > 0) stRConf = addStep("Выкручивание конфирматов правой боковины");
+        var stRight = addStep("Отвод правой боковины");
+        var rightVec = rightMoveDir.clone().multiplyScalar(distSide);
+        registerMovingPanels(rightPanels, rightVec, stRight);
+        rightConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stRConf, vec1: rightMoveDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stRight, vec2: rightVec.clone()
+          });
+        });
+        rightBotConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stRConf, vec1: botDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: -1, vec2: null
+          });
+        });
+      }
+
+      // 5. Внутренние полки и горизонты выдвигаются после отвода боковин и конфирматов
+      if (shelves.length > 0) {
+        var stSh = addStep("Выдвижение полок и горизонтов");
+        registerMovingPanels(shelves, frontDir.clone().multiplyScalar(distFront), stSh);
+      }
+
+      // 6. Крыша / верхний горизонт / верхние лаги
+      if (topPanels.length > 0) {
+        var stTConf = -1;
+        if (topConf.length > 0) stTConf = addStep("Выкручивание конфирматов крыши");
+        var stTop = addStep("Подъём крыши и верхних связей");
+        var topVec = topDir.clone().multiplyScalar(distTop);
+        registerMovingPanels(topPanels, topVec, stTop);
+        topConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stTConf, vec1: topDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stTop, vec2: topVec.clone()
+          });
+        });
+      }
+
+      // 7. Задняя стенка
+      if (backPanels.length > 0) {
+        var stBConf = -1;
+        if (backConf.length > 0) stBConf = addStep("Выкручивание крепежа задней стенки");
+        var stBack = addStep("Отвод задней стенки");
+        var backVec = backDir.clone().multiplyScalar(distBack);
+        registerMovingPanels(backPanels, backVec, stBack);
+        backConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stBConf, vec1: backDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stBack, vec2: backVec.clone()
+          });
+        });
+      }
+
+      if (steps.length === 0) return null;
+      var totalW = 0;
+      for (var si0 = 0; si0 < steps.length; si0++) totalW += (steps[si0].w || 1);
+      var accW = 0;
+      for (var si = 0; si < steps.length; si++) {
+        var w = steps[si].w || 1;
+        steps[si].t0 = accW / totalW;
+        accW += w;
+        steps[si].t1 = accW / totalW;
+        steps[si].label = (si + 1) + "/" + steps.length + " · " + steps[si].label.replace(/^\d+\.\s*/, "");
+      }
+
+      assignBlockHolesToPanels(blkId, carcass, movingMeshes);
+      var roleSets = {
+        horiz: new Set(shelves.concat(topPanels).concat(bottomPanels)),
+        side: new Set(leftPanels.concat(rightPanels))
+      };
+      assignBlockHardwareToPanels(blkId, blkBox, carcass, movingMeshes, movingHw, roleSets);
+      rebuildStaticEdges();
+      return {
+        blockId: blkId,
+        steps: steps,
+        totalWeight: totalW,
+        movingRigs: movingRigs,
+        movingMeshes: movingMeshes,
+        movingHw: movingHw
+      };
+    }
+
+    function getStepFactor(plan, stepIdx, progress) {
+      if (stepIdx < 0 || !plan || !plan.steps[stepIdx]) return 0;
+      var st = plan.steps[stepIdx];
+      if (progress <= st.t0) return 0;
+      if (progress >= st.t1) return 1;
+      return smoothStep01((progress - st.t0) / Math.max(1e-5, st.t1 - st.t0));
+    }
+
+    function applyExplodeProgress(progress) {
+      if (!explodePlan) return;
+      var p = Math.max(0, Math.min(1, progress));
+
+      // 1. Фасады и ящики
+      for (var ri = 0; ri < explodePlan.movingRigs.length; ri++) {
+        var mr = explodePlan.movingRigs[ri];
+        var f = getStepFactor(explodePlan, mr.stepIdx, p);
+        if (mr.isDrawer) {
+          mr.rig.curOpen = f;
+          mr.rig.targetOpen = f;
+          mr.rig.explodeOffset.set(0, 0, 0);
+        } else {
+          var openF = smoothStep01(f / 0.58);
+          var shiftF = smoothStep01((f - 0.52) / 0.48);
+          mr.rig.curOpen = openF * 0.88;
+          mr.rig.targetOpen = mr.rig.curOpen;
+          mr.rig.explodeOffset.copy(mr.slideVec).multiplyScalar(shiftF);
+        }
+        applyRigPose(mr.rig);
+      }
+
+      // 2. Корпусные детали и их отверстия
+      var holesTouched = false;
+      for (var mi = 0; mi < explodePlan.movingMeshes.length; mi++) {
+        var mm = explodePlan.movingMeshes[mi];
+        var mf = getStepFactor(explodePlan, mm.stepIdx, p);
+        _expVec.copy(mm.vec).multiplyScalar(mf);
+        mm.mesh.position.copy(mm.basePos).add(_expVec);
+        if (holesMesh && mm.holeIndices.length > 0) {
+          for (var hi = 0; hi < mm.holeIndices.length; hi++) {
+            var idx = mm.holeIndices[hi];
+            if (!mm.mesh.visible) {
+              holesMesh.setMatrixAt(idx, _zeroMat);
+            } else {
+              _tmpHoleMat.copy(holeBaseMats[idx]);
+              _tmpHoleMat.elements[12] += _expVec.x;
+              _tmpHoleMat.elements[13] += _expVec.y;
+              _tmpHoleMat.elements[14] += _expVec.z;
+              holesMesh.setMatrixAt(idx, _tmpHoleMat);
+            }
+          }
+          holesTouched = true;
+        }
+      }
+      if (holesTouched && holesMesh) holesMesh.instanceMatrix.needsUpdate = true;
+
+      // 3. Конфирматы (выкручиваются ДО детали), шканты, крепёж и петли
+      for (var ki = 0; ki < explodePlan.movingHw.length; ki++) {
+        var mh = explodePlan.movingHw[ki];
+        var f1 = getStepFactor(explodePlan, mh.step1Idx, p);
+        if (mh.delayHalf) f1 = smoothStep01((f1 - 0.52) / 0.48);
+        var f2 = (mh.step2Idx >= 0) ? getStepFactor(explodePlan, mh.step2Idx, p) : 0;
+        mh.ho.position.copy(mh.basePos);
+        if (mh.vec1 && f1 > 0) mh.ho.position.addScaledVector(mh.vec1, f1);
+        if (mh.vec2 && f2 > 0) mh.ho.position.addScaledVector(mh.vec2, f2);
+      }
+
+      updateExplodeUi();
+      updateOpenAllBtn();
+    }
+
+    function toggleBlockExplode() {
+      if (isolatedBlockId <= 0) {
+        showToast("Сначала выделите блок через «Выделить весь блок»");
+        return;
+      }
+      if (!explodePlan || explodePlan.blockId !== isolatedBlockId) {
+        explodePlan = buildBlockExplodePlan(isolatedBlockId);
+        if (!explodePlan) {
+          showToast("В этом блоке нет отдельных корпусных деталей для разборки");
+          return;
+        }
+        updateVisibility();
+      }
+      explodeTarget = (explodeTarget >= 0.5) ? 0 : 1;
+      updateExplodeUi();
+      requestRender();
+    }
+
     var _sortCenter = new THREE.Vector3();
     var _sortList = [];
     function sortTransparentMeshes() {
@@ -2740,7 +3842,11 @@ for (var cy = 0; cy < cells; cy++) {
         var vis = (isolatedBlockId === 0) || (holeBlockIds[hi] === isolatedBlockId);
         holesMesh.setMatrixAt(hi, vis ? holeBaseMats[hi] : _zeroMat);
       }
-      holesMesh.instanceMatrix.needsUpdate = true;
+      if (explodePlan && explodeProgress > 0.001) {
+        applyExplodeProgress(explodeProgress);
+      } else {
+        holesMesh.instanceMatrix.needsUpdate = true;
+      }
     }
 
     function updateOpenAllBtn() {
@@ -2775,15 +3881,19 @@ for (var cy = 0; cy < cells; cy++) {
       Object.keys(staticHwByBlock).forEach(function (bkKey) {
         var blkNum = Number(bkKey) || 0;
         var blkMatch = (isolatedBlockId === 0) || (blkNum === isolatedBlockId);
-        staticHwByBlock[bkKey].visible = showHw && blkMatch;
+        var replacedByExplode = (activeExplodeStaticBlk > 0 && blkNum === activeExplodeStaticBlk);
+        staticHwByBlock[bkKey].visible = !!(showHw && blkMatch && !replacedByExplode);
       });
+      explodeHwGroup.visible = !!(showHw && activeExplodeStaticBlk > 0 && isolatedBlockId === activeExplodeStaticBlk);
       allHwObjects.forEach(function (ho) {
-        var owner = ho.userData.ownerMesh;
-        var blkMatch = (isolatedBlockId === 0) || (ho.userData.blockId === isolatedBlockId) || (owner && owner.userData.blockId === isolatedBlockId);
-        ho.visible = showHw && blkMatch && (!owner || owner.visible);
+        var u = ho.userData;
+        var owner = u.ownerMesh;
+        var blkMatch = (isolatedBlockId === 0) || (u.blockId === isolatedBlockId) || (u.explodeBlockId === isolatedBlockId) || !!(owner && owner.userData.blockId === isolatedBlockId);
+        ho.visible = !!(showHw && blkMatch && (!owner || owner.visible));
       });
       allCutMeshes.forEach(function (cm) { cm.visible = showCuts && !drawingMode; });
       document.getElementById("hidden-cnt").textContent = hiddenCnt;
+      updateExplodeUi();
       if (xrayMode && !drawingMode) sortTransparentMeshes();
       markShadowDirty();
     }
@@ -2908,6 +4018,7 @@ for (var cy = 0; cy < cells; cy++) {
     }
 
     document.getElementById("btn-open-facades").addEventListener("click", function () {
+      if (explodePlan && explodeProgress > 0.005) resetExplode(false);
       if (hideFacades) { hideFacades = false; syncUiButtons(); }
       var nextState = allFacadesOpened ? 0 : 1;
       allMeshes.forEach(function (m) {
@@ -2918,6 +4029,25 @@ for (var cy = 0; cy < cells; cy++) {
       updateOpenAllBtn();
       if (selectedMesh) showSelectedInfo(selectedMesh);
       requestRender();
+    });
+
+    var btnExplodeTop = document.getElementById("btn-explode-top");
+    var btnExplodeBlk = document.getElementById("btn-explode-blk");
+    var explodeRange = document.getElementById("explode-range");
+    if (btnExplodeTop) btnExplodeTop.addEventListener("click", toggleBlockExplode);
+    if (btnExplodeBlk) btnExplodeBlk.addEventListener("click", toggleBlockExplode);
+    if (explodeRange) explodeRange.addEventListener("input", function () {
+      if (isolatedBlockId <= 0) return;
+      if (!explodePlan || explodePlan.blockId !== isolatedBlockId) {
+        explodePlan = buildBlockExplodePlan(isolatedBlockId);
+        if (!explodePlan) return;
+        updateVisibility();
+      }
+      var v = Number(this.value) / 100;
+      explodeProgress = v;
+      explodeTarget = v;
+      applyExplodeProgress(v);
+      markShadowDirty();
     });
 
     document.getElementById("btn-facades").addEventListener("click", function () { hideFacades = !hideFacades; syncUiButtons(); });
@@ -2985,6 +4115,251 @@ for (var cy = 0; cy < cells; cy++) {
     document.querySelectorAll("[data-view]").forEach(function (btn) {
       btn.addEventListener("click", function () { setView(this.getAttribute("data-view")); });
     });
+
+    // --- Мини-редактор разметки (стрелки, круги, квадраты, кисть, текст) и PNG-скриншот ---
+    var annotCanvas = document.getElementById("annot-canvas");
+    var annotCtx = annotCanvas ? annotCanvas.getContext("2d") : null;
+    var annotBar = document.getElementById("annot-bar");
+    var annotTextInp = document.getElementById("annot-text-inp");
+    var btnAnnot = document.getElementById("btn-annot");
+    var hintBar = document.getElementById("hint-bar");
+    var defaultHintText = hintBar ? hintBar.textContent : "";
+
+    var annotMode = false;
+    var annotTool = "arrow";
+    var annotColor = "#ef4444";
+    var annotWidth = 4.5;
+    var annotItems = [];
+    var annotDraft = null;
+    var annotTextPt = null;
+
+    function resizeAnnotCanvas() {
+      if (!annotCanvas) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      annotCanvas.width = Math.round(window.innerWidth * dpr);
+      annotCanvas.height = Math.round(window.innerHeight * dpr);
+      annotCanvas.style.width = window.innerWidth + "px";
+      annotCanvas.style.height = window.innerHeight + "px";
+      if (annotCtx) annotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAnnotations();
+    }
+
+    function drawAnnotItem(ctx, it) {
+      if (!it) return;
+      ctx.save();
+      ctx.strokeStyle = it.color;
+      ctx.fillStyle = it.color;
+      ctx.lineWidth = it.width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (it.tool === "arrow") {
+        var dx = it.x2 - it.x1, dy = it.y2 - it.y1;
+        var len = Math.hypot(dx, dy);
+        if (len > 3) {
+          var headLen = Math.max(14, it.width * 3.8);
+          var ang = Math.atan2(dy, dx);
+          var bx = it.x2 - Math.cos(ang) * headLen * 0.72;
+          var by = it.y2 - Math.sin(ang) * headLen * 0.72;
+          ctx.beginPath();
+          ctx.moveTo(it.x1, it.y1);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(it.x2, it.y2);
+          ctx.lineTo(it.x2 - headLen * Math.cos(ang - 0.44), it.y2 - headLen * Math.sin(ang - 0.44));
+          ctx.lineTo(it.x2 - headLen * Math.cos(ang + 0.44), it.y2 - headLen * Math.sin(ang + 0.44));
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (it.tool === "rect") {
+        ctx.strokeRect(it.x1, it.y1, it.x2 - it.x1, it.y2 - it.y1);
+      } else if (it.tool === "circle") {
+        var cx = (it.x1 + it.x2) * 0.5;
+        var cy = (it.y1 + it.y2) * 0.5;
+        var rx = Math.abs(it.x2 - it.x1) * 0.5;
+        var ry = Math.abs(it.y2 - it.y1) * 0.5;
+        if (rx > 1 && ry > 1) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (it.tool === "pen" && it.pts && it.pts.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+        for (var i = 1; i < it.pts.length; i++) ctx.lineTo(it.pts[i][0], it.pts[i][1]);
+        ctx.stroke();
+      } else if (it.tool === "text" && it.text) {
+        var fSz = Math.round(14 + it.width * 2.2);
+        ctx.font = "700 " + fSz + "px Segoe UI, Arial, sans-serif";
+        ctx.textBaseline = "top";
+        var tw = ctx.measureText(it.text).width;
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillRect(it.x1 - 6, it.y1 - 4, tw + 12, fSz + 8);
+        ctx.strokeStyle = it.color;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(it.x1 - 6, it.y1 - 4, tw + 12, fSz + 8);
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.text, it.x1, it.y1);
+      }
+      ctx.restore();
+    }
+
+    function redrawAnnotations() {
+      if (!annotCtx || !annotCanvas) return;
+      annotCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (var i = 0; i < annotItems.length; i++) drawAnnotItem(annotCtx, annotItems[i]);
+      if (annotDraft) drawAnnotItem(annotCtx, annotDraft);
+    }
+
+    function commitAnnotText() {
+      if (!annotTextInp || annotTextInp.style.display === "none") return;
+      var txt = annotTextInp.value.trim();
+      if (txt && annotTextPt) {
+        annotItems.push({
+          tool: "text", x1: annotTextPt.x, y1: annotTextPt.y,
+          text: txt, color: annotColor, width: annotWidth
+        });
+        redrawAnnotations();
+      }
+      annotTextInp.value = "";
+      annotTextInp.style.display = "none";
+      annotTextPt = null;
+    }
+
+    function setAnnotMode(enabled) {
+      commitAnnotText();
+      annotMode = !!enabled;
+      controls.enabled = !annotMode;
+      if (annotCanvas) annotCanvas.classList.toggle("editing", annotMode);
+      if (annotBar) annotBar.classList.toggle("show", annotMode);
+      if (btnAnnot) btnAnnot.classList.toggle("active", annotMode);
+      if (hintBar) {
+        hintBar.textContent = annotMode
+          ? "Режим разметки: рисуйте поверх 3D-вида · Ctrl+Z — отмена · Нажмите «Готово» для вращения модели"
+          : defaultHintText;
+      }
+    }
+
+    function takeScreenshot() {
+      commitAnnotText();
+      setDpr(baseDpr);
+      if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+      renderer.render(scene, camera);
+      var glCv = renderer.domElement;
+      var out = document.createElement("canvas");
+      out.width = glCv.width;
+      out.height = glCv.height;
+      var octx = out.getContext("2d");
+      octx.drawImage(glCv, 0, 0);
+      if (annotCanvas && annotItems.length > 0) {
+        octx.drawImage(annotCanvas, 0, 0, out.width, out.height);
+      }
+      var safeName = String(MODEL_DATA.title || "3D_model").replace(/[\\/:*?"<>|]/g, "_");
+      var link = document.createElement("a");
+      link.download = safeName + "_screen.png";
+      link.href = out.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Скриншот сохранён (PNG)");
+    }
+
+    if (btnAnnot) btnAnnot.addEventListener("click", function () { setAnnotMode(!annotMode); });
+    var btnAnnotDone = document.getElementById("btn-annot-done");
+    if (btnAnnotDone) btnAnnotDone.addEventListener("click", function () { setAnnotMode(false); });
+    var btnShot = document.getElementById("btn-shot");
+    var btnAnnotShot = document.getElementById("btn-annot-shot");
+    if (btnShot) btnShot.addEventListener("click", takeScreenshot);
+    if (btnAnnotShot) btnAnnotShot.addEventListener("click", takeScreenshot);
+
+    document.querySelectorAll("[data-tool]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        commitAnnotText();
+        annotTool = this.getAttribute("data-tool") || "arrow";
+        document.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      });
+    });
+    var annotColorInp = document.getElementById("annot-color");
+    if (annotColorInp) annotColorInp.addEventListener("input", function () { annotColor = this.value; });
+    var annotWidthSel = document.getElementById("annot-width");
+    if (annotWidthSel) annotWidthSel.addEventListener("change", function () { annotWidth = Number(this.value) || 4.5; });
+    var btnAnnotUndo = document.getElementById("btn-annot-undo");
+    if (btnAnnotUndo) btnAnnotUndo.addEventListener("click", function () {
+      commitAnnotText();
+      if (annotItems.length > 0) { annotItems.pop(); redrawAnnotations(); }
+    });
+    var btnAnnotClear = document.getElementById("btn-annot-clear");
+    if (btnAnnotClear) btnAnnotClear.addEventListener("click", function () {
+      commitAnnotText();
+      annotItems = [];
+      annotDraft = null;
+      redrawAnnotations();
+    });
+
+    if (annotTextInp) {
+      annotTextInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); commitAnnotText(); }
+        else if (e.key === "Escape") { annotTextInp.value = ""; annotTextInp.style.display = "none"; annotTextPt = null; }
+      });
+      annotTextInp.addEventListener("blur", function () { commitAnnotText(); });
+    }
+
+    if (annotCanvas) {
+      annotCanvas.addEventListener("pointerdown", function (e) {
+        if (!annotMode || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        if (annotTool === "text") {
+          commitAnnotText();
+          annotTextPt = { x: e.clientX, y: e.clientY };
+          annotTextInp.style.left = Math.min(window.innerWidth - 180, Math.max(12, e.clientX)) + "px";
+          annotTextInp.style.top = Math.min(window.innerHeight - 60, Math.max(12, e.clientY - 12)) + "px";
+          annotTextInp.style.color = annotColor;
+          annotTextInp.style.display = "block";
+          annotTextInp.focus();
+          return;
+        }
+        commitAnnotText();
+        if (annotTool === "pen") {
+          annotDraft = { tool: "pen", pts: [[e.clientX, e.clientY]], color: annotColor, width: annotWidth };
+        } else {
+          annotDraft = { tool: annotTool, x1: e.clientX, y1: e.clientY, x2: e.clientX, y2: e.clientY, color: annotColor, width: annotWidth };
+        }
+        if (annotCanvas.setPointerCapture) { try { annotCanvas.setPointerCapture(e.pointerId); } catch (err) {} }
+        redrawAnnotations();
+      });
+      annotCanvas.addEventListener("pointermove", function (e) {
+        if (!annotDraft) return;
+        if (annotDraft.tool === "pen") {
+          annotDraft.pts.push([e.clientX, e.clientY]);
+        } else {
+          annotDraft.x2 = e.clientX;
+          annotDraft.y2 = e.clientY;
+        }
+        redrawAnnotations();
+      });
+      var finishAnnotStroke = function () {
+        if (!annotDraft) return;
+        var valid = (annotDraft.tool === "pen")
+          ? (annotDraft.pts.length > 2)
+          : (Math.hypot(annotDraft.x2 - annotDraft.x1, annotDraft.y2 - annotDraft.y1) > 4);
+        if (valid) annotItems.push(annotDraft);
+        annotDraft = null;
+        redrawAnnotations();
+      };
+      annotCanvas.addEventListener("pointerup", finishAnnotStroke);
+      annotCanvas.addEventListener("pointercancel", finishAnnotStroke);
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (annotMode && (e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z" || e.key === "я" || e.key === "Я")) {
+        e.preventDefault();
+        if (annotItems.length > 0) { annotItems.pop(); redrawAnnotations(); }
+      } else if (annotMode && e.key === "Escape") {
+        setAnnotMode(false);
+      }
+    });
+    resizeAnnotCanvas();
 
     var matListEl = document.getElementById("mat-list");
     threeMats.forEach(function (mat) {
@@ -3102,7 +4477,7 @@ for (var cy = 0; cy < cells; cy++) {
 
     renderer.domElement.addEventListener("pointerdown", function (e) { downPos.x = e.clientX; downPos.y = e.clientY; });
     renderer.domElement.addEventListener("pointerup", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (annotMode || (e.pointerType === "mouse" && e.button !== 0)) return;
       if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
       var hit = pickMesh(e);
       if (selectedMesh) selectedMesh.material = drawingMode ? drawFillMat : selectedMesh.userData.origMat;
@@ -3121,6 +4496,7 @@ for (var cy = 0; cy < cells; cy++) {
           lastTapTime = 0;
           var ctrl = getControlMesh(hit);
           if (ctrl) {
+            if (explodePlan && explodeProgress > 0.005) resetExplode(false);
             var rig = ensureFacadeRig(ctrl);
             rig.targetOpen = rig.targetOpen > 0.5 ? 0 : 1;
             updateOpenAllBtn();
@@ -3136,9 +4512,11 @@ for (var cy = 0; cy < cells; cy++) {
     });
 
     renderer.domElement.addEventListener("dblclick", function (e) {
+      if (annotMode) return;
       var hit = pickMesh(e);
       var ctrl = getControlMesh(hit);
       if (!ctrl) return;
+      if (explodePlan && explodeProgress > 0.005) resetExplode(false);
       var rig = ensureFacadeRig(ctrl);
       rig.targetOpen = rig.targetOpen > 0.5 ? 0 : 1;
       updateOpenAllBtn();
@@ -3149,6 +4527,7 @@ for (var cy = 0; cy < cells; cy++) {
     document.getElementById("btn-open-sel").addEventListener("click", function () {
       var ctrl = getControlMesh(selectedMesh);
       if (!ctrl) return;
+      if (explodePlan && explodeProgress > 0.005) resetExplode(false);
       var rig = ensureFacadeRig(ctrl);
       rig.targetOpen = rig.targetOpen > 0.5 ? 0 : 1;
       updateOpenAllBtn();
@@ -3159,6 +4538,7 @@ for (var cy = 0; cy < cells; cy++) {
     document.getElementById("sel-open-mode").addEventListener("change", function () {
       var ctrl = getControlMesh(selectedMesh);
       if (!ctrl) return;
+      if (explodePlan && explodeProgress > 0.005) resetExplode(false);
       var rig = ensureFacadeRig(ctrl);
       var nextMode = this.value;
       if (nextMode === "coupe_left" || nextMode === "coupe_right") ctrl.userData.isCoupeDoor = true;
@@ -3172,6 +4552,7 @@ for (var cy = 0; cy < cells; cy++) {
     document.getElementById("btn-flip-sel").addEventListener("click", function () {
       var ctrl = getControlMesh(selectedMesh);
       if (!ctrl) return;
+      if (explodePlan && explodeProgress > 0.005) resetExplode(false);
       var rig = ensureFacadeRig(ctrl);
       if (rig.mode === "coupe_left") configureRigGeometry(ctrl, "coupe_right", rig.outSign);
       else if (rig.mode === "coupe_right") configureRigGeometry(ctrl, "coupe_left", rig.outSign);
@@ -3208,6 +4589,7 @@ for (var cy = 0; cy < cells; cy++) {
     document.getElementById("btn-isolate-blk").addEventListener("click", function () {
       if (!selectedMesh || !selectedMesh.userData.blockId) return;
       var targetBlk = selectedMesh.userData.blockId;
+      resetExplode(true);
       if (isolatedBlockId === targetBlk) {
         isolatedBlockId = 0;
         allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
@@ -3215,13 +4597,14 @@ for (var cy = 0; cy < cells; cy++) {
       } else {
         isolatedBlockId = targetBlk;
         allMeshes.forEach(function (m) { m.userData.manualHidden = (m.userData.blockId !== targetBlk); });
-        showToast("Выделен блок: " + (selectedMesh.userData.blockName || ("#" + targetBlk)));
+        showToast("Выделен блок: " + (selectedMesh.userData.blockName || ("#" + targetBlk)) + " — доступна кнопка «Разобрать блок»");
       }
       showSelectedInfo(selectedMesh);
       updateVisibility();
     });
 
     document.getElementById("btn-show-all").addEventListener("click", function () {
+      resetExplode(true);
       isolatedBlockId = 0;
       allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
       if (selectedMesh) showSelectedInfo(selectedMesh);
@@ -3229,6 +4612,7 @@ for (var cy = 0; cy < cells; cy++) {
     });
 
     function applySavedState(st, isInitialMobile) {
+      resetExplode(true);
       if (!st) {
         syncUiButtons();
         return;
@@ -3297,6 +4681,8 @@ for (var cy = 0; cy < cells; cy++) {
     }
 
     document.getElementById("btn-reset-view").addEventListener("click", function () {
+      if (annotMode) setAnnotMode(false);
+      resetExplode(true);
       clearSelection();
       if (MODEL_DATA.savedState) {
         applySavedState(MODEL_DATA.savedState, window.innerWidth <= 820);
@@ -3339,17 +4725,41 @@ for (var cy = 0; cy < cells; cy++) {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      resizeAnnotCanvas();
       requestRender();
     });
 
-    function renderLoop() {
+    var lastLoopTime = 0;
+    var lastShadowAnimTime = 0;
+    function renderLoop(now) {
       renderRequested = false;
+      var tNow = (typeof now === "number") ? now : (window.performance ? performance.now() : Date.now());
+      var dt = lastLoopTime ? Math.min(0.05, Math.max(0.004, (tNow - lastLoopTime) / 1000)) : 0.016;
+      lastLoopTime = tNow;
       var hasAnim = false;
+      if (explodePlan) {
+        var eDiff = explodeTarget - explodeProgress;
+        if (Math.abs(eDiff) > 0.0005) {
+          var wSum = explodePlan.totalWeight || explodePlan.steps.length;
+          var totalDur = Math.max(4.2, Math.min(8.5, wSum * 0.78));
+          var eStep = Math.min(Math.abs(eDiff), dt / totalDur);
+          explodeProgress += (eDiff > 0 ? eStep : -eStep);
+          var finished = Math.abs(explodeTarget - explodeProgress) <= 0.0008;
+          if (finished) explodeProgress = explodeTarget;
+          applyExplodeProgress(explodeProgress);
+          hasAnim = !finished;
+          if (finished || (tNow - lastShadowAnimTime) > 90) {
+            shadowDirty = true;
+            lastShadowAnimTime = tNow;
+          }
+          needsRender = true;
+        }
+      }
       for (var i = 0; i < animRigs.length; i++) {
         var r = animRigs[i];
         var diff = r.targetOpen - r.curOpen;
         if (Math.abs(diff) > 0.0008) {
-          r.curOpen += diff * 0.14;
+          r.curOpen += diff * (1 - Math.exp(-3.4 * dt));
           if (Math.abs(r.targetOpen - r.curOpen) <= 0.002) r.curOpen = r.targetOpen;
           applyRigPose(r);
           hasAnim = true;
@@ -3381,6 +4791,8 @@ for (var cy = 0; cy < cells; cy++) {
       if (hasAnim || camMoving || isInteracting || needsRender) {
         renderRequested = true;
         requestAnimationFrame(renderLoop);
+      } else {
+        lastLoopTime = 0;
       }
     }
     markShadowDirty();
