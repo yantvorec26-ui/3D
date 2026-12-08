@@ -87,7 +87,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .overlay h2 { font-size: 17px; font-weight: 700; }
   .overlay p { font-size: 13px; color: #5b6577; max-width: 420px; line-height: 1.5; }
-  @media (max-width: 820px) {
+ @media (max-width: 820px) {
     .topbar, .topbar.full-w { top: 6px; left: 6px; right: 6px; gap: 4px; }
     .group { padding: 4px 5px; gap: 4px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
     .group::-webkit-scrollbar { display: none; }
@@ -95,10 +95,10 @@
     .brand { font-size: 11px; }
     .title { font-size: 12px; }
     .dims { font-size: 11px; }
-    .sidebar { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 54vh; }
+    .sidebar { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 32vh; max-height: 33dvh; padding: 10px 12px; }
     .sidebar.collapsed { transform: translateY(115%); }
     .annot-bar { bottom: 8px; padding: 6px 8px; gap: 4px; }
-    .hint { display: none; }
+    .hint { display: none !important; }
   }
 </style>
 </head>
