@@ -1307,7 +1307,7 @@
           var dx = x2 - x1, dy = y2 - y1;
           var segLen = Math.hypot(dx, dy);
           if (segLen < 0.4) return;
-          var cGeo = new THREE.BoxGeometry(segLen, w, Math.max(0.5, z2 - z1));
+          var cGeo = new THREE.BoxGeometry(segLen + 0.5, w, Math.max(0.5, z2 - z1));
           var cMesh = new THREE.Mesh(cGeo, cutMat);
           cMesh.position.set((x1 + x2) * 0.5 + offX, (y1 + y2) * 0.5 + offY, (z1 + z2) * 0.5);
           cMesh.rotation.z = Math.atan2(dy, dx);
@@ -3201,7 +3201,7 @@
           }
         }
 
-        var chosen = bestInPanel || (bestNearDist <= 22.0 ? bestNearPanel : null);
+        var chosen = bestInPanel || (bestNearDist <= 2.5 ? bestNearPanel : null);
         if (chosen) {
           if (!holeBlockIds[hi] && blkId) holeBlockIds[hi] = blkId;
           if (chosen.movingEntry) {
@@ -3253,6 +3253,10 @@
 
         var k = u.hwKind;
         if (k !== "fastener" && k !== "hinge") continue;
+		if (k === "fastener" && u.box) {
+  var hMaxDim = Math.max(u.box.max.x - u.box.min.x, u.box.max.y - u.box.min.y, u.box.max.z - u.box.min.z);
+  if (hMaxDim > 120) continue;
+}
         if (panelInfos.length === 0) continue;
 
         var bestPenPanel = null;
