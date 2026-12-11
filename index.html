@@ -755,7 +755,7 @@
       requestRender();
     }
     // --- КОНЕЦ ЧАСТИ 1 ИЗ 3 (нажмите Enter и вставьте Часть 2) ---
-	// --- НАЧАЛО ЧАСТИ 2 ИЗ 3 ---
+    // --- НАЧАЛО ЧАСТИ 2 ИЗ 3 ---
     // --- Материалы контуров, режима «Чертёж» (как в Базисе), фурнитуры и пазов ---
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
     var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
@@ -829,6 +829,20 @@
     var drawingMode = false;
     var isolatedBlockId = 0;
     var blocksList = MODEL_DATA.blocks || [""];
+
+    function isFillerOrFalsePanelName(name) {
+      var n = String(name || "").toLowerCase().split(String.fromCharCode(92)).join("/");
+      if (!n) return false;
+      var hasSide = (n.indexOf("бок") !== -1 || n.indexOf("стойк") !== -1 || n.indexOf("стенк") !== -1 || n.indexOf("торц") !== -1 || n.indexOf("торец") !== -1);
+      var hasDecor = (n.indexOf("наклад") !== -1 || n.indexOf("фасад") !== -1 || n.indexOf("декор") !== -1 || n.indexOf("фальш") !== -1 || n.indexOf("видим") !== -1);
+      if (hasSide && hasDecor) return true;
+      var keys = ["фальш", "ф/панель", "ф.панель", "ф-панель", "фпанель", "планк", "бленд", "добор", "заглушк", "цокол", "filler", "dummy"];
+      for (var i = 0; i < keys.length; i++) {
+        if (n.indexOf(keys[i]) !== -1) return true;
+      }
+      if (/(^|[^а-яёa-z])(пл|фп|ф[./]п)([.\s]|$)/i.test(n)) return true;
+      return false;
+    }
 
     function polygonArea(pts) {
       var a = 0;
@@ -1337,7 +1351,7 @@
         edgePosArr: edgePosArr,
         ownEdge: null,
         ownHidEdge: null,
-        isFacade: !!item.f,
+        isFacade: !!item.f && !( !(item.fg > 0) && !(item.cg > 0) && isFillerOrFalsePanelName(item.n) ),
         isDrawerFront: !!item.drw,
         drawerGroup: item.dg || 0,
         isCoupeDoor: !!item.cp,
@@ -1357,6 +1371,8 @@
         drawerMaster: null,
         coupeMaster: null,
         facadeMaster: null,
+        foldMaster: null,
+        foldSlave: null,
         rig: null
       };
       rootGroup.add(mesh);
@@ -1807,6 +1823,26 @@
       return cups;
     }
 
+    function getFacadeHingeHw(frame, blkId) {
+      var list = [];
+      for (var i = 0; i < allHwObjects.length; i++) {
+        var u = allHwObjects[i].userData;
+        var k = u.hwKind;
+        if (k !== "hinge" && k !== "hinge_cup" && k !== "hinge_arm" && k !== "hinge_plate") continue;
+        if (blkId && u.blockId && blkId !== u.blockId) continue;
+        var hN = projectPoints(u.pts, frame.nAxis);
+        var hU = projectPoints(u.pts, frame.sideAxis);
+        var hY = projectPoints(u.pts, UP);
+        var gapN = Math.max(0, Math.max(frame.minN - hN[1], hN[0] - frame.maxN));
+        var gapU = Math.max(0, Math.max(frame.minU - hU[1], hU[0] - frame.maxU));
+        var gapY = Math.max(0, Math.max(frame.minY - hY[1], hY[0] - frame.maxY));
+        if (gapN <= 22 && gapU <= 18 && gapY <= 18) {
+          list.push(allHwObjects[i]);
+        }
+      }
+      return list;
+    }
+
     function linkCoupeDoors() {
       var groups = {};
       allMeshes.forEach(function (m) {
@@ -1926,7 +1962,7 @@
           if (!cand.userData.isFacade || cand.userData.facadeMaster || cand.userData.isCoupeDoor) return;
           if (!allowExisting && cand.userData.attachedBoxMeshes.length > 0) return;
           var cf = buildPanelFrame(cand);
-          if (getFacadeCupHoles(cf).length > 0) return;
+          if (getFacadeCupHoles(cf).length > 0 || getFacadeHingeHw(cf, cand.userData.blockId).length > 0) return;
           var bN = projectPoints(pts, cf.nAxis);
           var bU = projectPoints(pts, cf.sideAxis);
           var bY = projectPoints(pts, UP);
@@ -2003,16 +2039,28 @@
         }
       });
 
+      var nonFacCountByBlock = {};
+      allMeshes.forEach(function (m) {
+        if (!m.userData.isFacade && !m.userData.isBackPanel && m.userData.blockId > 0) {
+          nonFacCountByBlock[m.userData.blockId] = (nonFacCountByBlock[m.userData.blockId] || 0) + 1;
+        }
+      });
+
       allMeshes.forEach(function (fac) {
         if (!fac.userData.isFacade || fac.userData.facadeMaster || fac.userData.isCoupeDoor || fac.userData.attachedBoxMeshes.length > 0) return;
         var cf = buildPanelFrame(fac);
-        if (getFacadeCupHoles(cf).length > 0) return;
+        if (cf.height > 520) return;
+        if (getFacadeCupHoles(cf).length > 0 || getFacadeHingeHw(cf, fac.userData.blockId).length > 0) return;
 
         function findBoxOnSide(sign) {
           var found = [], horizCnt = 0, vertCnt = 0;
+          var minFoundY = Infinity, maxFoundY = -Infinity;
           allMeshes.forEach(function (cand) {
             if (cand === fac || cand.userData.isFacade || cand.userData.isBackPanel || usedBoxMeshes.has(cand)) return;
             if (fac.userData.blockId && cand.userData.blockId && fac.userData.blockId !== cand.userData.blockId) return;
+            var cn = String(cand.userData.name || "").toLowerCase();
+            var isDrwWord = (cn.indexOf("ящик") !== -1 || cn.indexOf("короб") !== -1 || cn.indexOf("drawer") !== -1);
+            if (!isDrwWord && (cn.indexOf("полк") !== -1 || cn.indexOf("крыш") !== -1 || cn.indexOf("бок ") !== -1 || cn.indexOf("боков") !== -1 || cn.indexOf("стойк") !== -1 || cn.indexOf("царг") !== -1)) return;
             var pts = baseMeshPts.get(cand);
             var pN = projectPoints(pts, cf.nAxis);
             var pU = projectPoints(pts, cf.sideAxis);
@@ -2024,9 +2072,14 @@
             var distEnd = (sign > 0) ? (pN[1] - cf.maxN) : (cf.minN - pN[0]);
             if (distStart < -15 || distStart > 560 || distEnd > 620 || distEnd < 10) return;
             found.push(cand);
+            if (pY[0] < minFoundY) minFoundY = pY[0];
+            if (pY[1] > maxFoundY) maxFoundY = pY[1];
             if (baseMeshHoriz.get(cand)) horizCnt++; else vertCnt++;
           });
-          return (found.length >= 3 && found.length <= 10 && horizCnt >= 1 && vertCnt >= 2) ? found : [];
+          if (found.length < 3 || found.length > 10 || horizCnt < 1 || vertCnt < 2) return [];
+          if ((maxFoundY - minFoundY) > 420) return [];
+          if (fac.userData.blockId > 0 && ((nonFacCountByBlock[fac.userData.blockId] || 0) - found.length) < 2) return [];
+          return found;
         }
 
         var sidePlus = findBoxOnSide(1);
@@ -2042,6 +2095,113 @@
           });
         }
       });
+    }
+
+    // Связывание складных угловых фасадов (угловые петли Вариант A и B) в единую систему
+    function linkCornerFoldDoors() {
+      var cands = [];
+      allMeshes.forEach(function (m) {
+        var u = m.userData;
+        if (!u.isFacade || u.facadeMaster || u.coupeMaster || u.drawerMaster || u.isCoupeDoor || u.isDrawerFront || (u.attachedBoxMeshes && u.attachedBoxMeshes.length > 0)) return;
+        var f = buildPanelFrame(m);
+        var midN = (f.minN + f.maxN) * 0.5;
+        var e0 = new THREE.Vector3().addScaledVector(f.sideAxis, f.minU).addScaledVector(f.nAxis, midN);
+        var e1 = new THREE.Vector3().addScaledVector(f.sideAxis, f.maxU).addScaledVector(f.nAxis, midN);
+        cands.push({
+          mesh: m,
+          f: f,
+          edges: [e0, e1],
+          cups: getFacadeCupHoles(f),
+          hws: getFacadeHingeHw(f, u.blockId)
+        });
+      });
+
+      function countNearEdge(cand, edgePt, maxDist) {
+        var cnt = 0;
+        for (var i = 0; i < cand.cups.length; i++) {
+          var hc = holeCenters[cand.cups[i]];
+          if (Math.hypot(hc.x - edgePt.x, hc.z - edgePt.z) <= maxDist) cnt++;
+        }
+        for (var j = 0; j < cand.hws.length; j++) {
+          var hCtr = cand.hws[j].userData.center;
+          if (Math.hypot(hCtr.x - edgePt.x, hCtr.z - edgePt.z) <= maxDist) cnt++;
+        }
+        return cnt;
+      }
+
+      var used = new Set();
+      for (var i = 0; i < cands.length; i++) {
+        if (used.has(i)) continue;
+        var cA = cands[i];
+        for (var j = i + 1; j < cands.length; j++) {
+          if (used.has(j)) continue;
+          var cB = cands[j];
+          var blkA = cA.mesh.userData.blockId || 0;
+          var blkB = cB.mesh.userData.blockId || 0;
+          if (blkA && blkB && blkA !== blkB) continue;
+          if (Math.abs(cA.f.nAxis.dot(cB.f.nAxis)) > 0.25) continue;
+          if (Math.abs(cA.f.minY - cB.f.minY) > 25 || Math.abs(cA.f.maxY - cB.f.maxY) > 25) continue;
+
+          var bestD = Infinity, eAIdx = 0, eBIdx = 0;
+          for (var a = 0; a < 2; a++) {
+            for (var b = 0; b < 2; b++) {
+              var d = Math.hypot(cA.edges[a].x - cB.edges[b].x, cA.edges[a].z - cB.edges[b].z);
+              if (d < bestD) { bestD = d; eAIdx = a; eBIdx = b; }
+            }
+          }
+          if (bestD > 55) continue;
+
+          var cornerA = cA.edges[eAIdx];
+          var cornerB = cB.edges[eBIdx];
+          var farA = cA.edges[1 - eAIdx];
+          var farB = cB.edges[1 - eBIdx];
+          var cornerMid = cornerA.clone().add(cornerB).multiplyScalar(0.5);
+
+          var cornerCnt = countNearEdge(cA, cornerMid, 80) + countNearEdge(cB, cornerMid, 80);
+          if (cornerCnt === 0) continue;
+
+          var farCntA = countNearEdge(cA, farA, Math.min(72, cA.f.width * 0.36));
+          var farCntB = countNearEdge(cB, farB, Math.min(72, cB.f.width * 0.36));
+
+          var masterC = null, slaveC = null, masterFar = null, masterCorner = null;
+          if (farCntA > 0 && farCntB === 0) {
+            masterC = cA; slaveC = cB; masterFar = farA; masterCorner = cornerA;
+          } else if (farCntB > 0 && farCntA === 0) {
+            masterC = cB; slaveC = cA; masterFar = farB; masterCorner = cornerB;
+          } else {
+            continue;
+          }
+
+          var fM = masterC.f;
+          var outSignM = detectOutSign(fM, masterC.mesh);
+          var outDirM = fM.nAxis.clone().multiplyScalar(outSignM).normalize();
+          var rightDirM = new THREE.Vector3().crossVectors(UP, outDirM).normalize();
+          var sideRel = masterFar.clone().sub(masterCorner).dot(rightDirM);
+          var forcedSide = (sideRel <= 0) ? "left" : "right";
+
+          var prOutM = projectPoints(fM.pts, outDirM);
+          var prRM = projectPoints(fM.pts, rightDirM);
+          var cornerR = (forcedSide === "left") ? prRM[1] : prRM[0];
+          var midYM = (fM.minY + fM.maxY) * 0.5;
+          var foldPivot = new THREE.Vector3()
+            .addScaledVector(rightDirM, cornerR)
+            .addScaledVector(UP, midYM)
+            .addScaledVector(outDirM, prOutM[1]);
+
+          var slaveDirDot = slaveC.f.center.clone().sub(foldPivot).dot(outDirM);
+          var foldSign = (slaveDirDot >= -5) ? -0.45 : 0;
+
+          masterC.mesh.userData.forcedHingeSide = forcedSide;
+          masterC.mesh.userData.foldSlave = slaveC.mesh;
+          masterC.mesh.userData.foldPivotPos = foldPivot;
+          masterC.mesh.userData.foldSign = foldSign;
+          slaveC.mesh.userData.foldMaster = masterC.mesh;
+
+          used.add(i);
+          used.add(j);
+          break;
+        }
+      }
     }
 
     function detectOutSign(frame, facadeMesh) {
@@ -2105,6 +2265,9 @@
       if (facadeMesh.userData.isDrawerFront || facadeMesh.userData.attachedBoxMeshes.length > 0) {
         return "slide";
       }
+      if (facadeMesh.userData.forcedHingeSide) {
+        return facadeMesh.userData.forcedHingeSide;
+      }
       var prR = projectPoints(frame.pts, rightDir);
       var midR = (prR[0] + prR[1]) * 0.5;
       var midY = (frame.minY + frame.maxY) * 0.5;
@@ -2123,6 +2286,21 @@
         if (avgR > midR + spanR * 0.14) return "right";
         if (avgY > midY + frame.height * 0.14) return "top";
         if (avgY < midY - frame.height * 0.14) return "bottom";
+      }
+
+      var hingeHws = getFacadeHingeHw(frame, facadeMesh.userData.blockId);
+      if (hingeHws.length > 0) {
+        var hSumR = 0, hSumY = 0;
+        for (var hi = 0; hi < hingeHws.length; hi++) {
+          hSumR += hingeHws[hi].userData.center.dot(rightDir);
+          hSumY += hingeHws[hi].userData.center.y;
+        }
+        var hAvgR = hSumR / hingeHws.length;
+        var hAvgY = hSumY / hingeHws.length;
+        if (hAvgR < midR - spanR * 0.14) return "left";
+        if (hAvgR > midR + spanR * 0.14) return "right";
+        if (hAvgY > midY + frame.height * 0.14) return "top";
+        if (hAvgY < midY - frame.height * 0.14) return "bottom";
       }
 
       var relR = frame.center.clone().sub(modelCenter).dot(rightDir);
@@ -2154,21 +2332,41 @@
     }
 
     var _deltaMat = new THREE.Matrix4();
+    var _foldMat = new THREE.Matrix4();
     var _tmpHoleMat = new THREE.Matrix4();
     var _zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
     var _animQuat = new THREE.Quaternion();
 
     function updateRigHoles(rig) {
-      if (!holesMesh || !rig || rig.attachedHoles.length === 0) return;
+      var hasMainH = rig && rig.attachedHoles && rig.attachedHoles.length > 0;
+      var hasFoldH = rig && rig.foldChild && rig.foldChild.attachedHoles && rig.foldChild.attachedHoles.length > 0;
+      if (!holesMesh || (!hasMainH && !hasFoldH)) return;
       rig.pivotGroup.updateMatrix();
-      _deltaMat.multiplyMatrices(rig.pivotGroup.matrix, rig.invInitMat);
-      for (var i = 0; i < rig.attachedHoles.length; i++) {
-        var entry = rig.attachedHoles[i];
-        if (!entry.owner.visible) {
-          holesMesh.setMatrixAt(entry.hi, _zeroMat);
-        } else {
-          _tmpHoleMat.multiplyMatrices(_deltaMat, holeBaseMats[entry.hi]);
-          holesMesh.setMatrixAt(entry.hi, _tmpHoleMat);
+      if (hasMainH) {
+        _deltaMat.multiplyMatrices(rig.pivotGroup.matrix, rig.invInitMat);
+        for (var i = 0; i < rig.attachedHoles.length; i++) {
+          var entry = rig.attachedHoles[i];
+          if (!entry.owner.visible) {
+            holesMesh.setMatrixAt(entry.hi, _zeroMat);
+          } else {
+            _tmpHoleMat.multiplyMatrices(_deltaMat, holeBaseMats[entry.hi]);
+            holesMesh.setMatrixAt(entry.hi, _tmpHoleMat);
+          }
+        }
+      }
+      if (hasFoldH) {
+        var fc = rig.foldChild;
+        fc.pivotGroup.updateMatrix();
+        _foldMat.multiplyMatrices(rig.pivotGroup.matrix, fc.pivotGroup.matrix);
+        _deltaMat.multiplyMatrices(_foldMat, fc.invInitMat);
+        for (var fi = 0; fi < fc.attachedHoles.length; fi++) {
+          var fEntry = fc.attachedHoles[fi];
+          if (!fEntry.owner.visible) {
+            holesMesh.setMatrixAt(fEntry.hi, _zeroMat);
+          } else {
+            _tmpHoleMat.multiplyMatrices(_deltaMat, holeBaseMats[fEntry.hi]);
+            holesMesh.setMatrixAt(fEntry.hi, _tmpHoleMat);
+          }
         }
       }
       holesMesh.instanceMatrix.needsUpdate = true;
@@ -2190,6 +2388,19 @@
       if (r.explodeOffset) {
         r.pivotGroup.position.add(r.explodeOffset);
       }
+      if (r.foldChild) {
+        _animQuat.setFromAxisAngle(UP, r.foldChild.foldAngle * r.curOpen);
+        r.foldChild.pivotGroup.quaternion.copy(_animQuat);
+      }
+      if (r.foldSpanHw && r.foldSpanHw.length > 0) {
+        var hideSpan = (r.curOpen > 0.02);
+        for (var fsi = 0; fsi < r.foldSpanHw.length; fsi++) {
+          var sho = r.foldSpanHw[fsi];
+          var sOwner = sho.userData.ownerMesh;
+          var sBlkMatch = (isolatedBlockId === 0) || (sho.userData.blockId === isolatedBlockId) || (sho.userData.explodeBlockId === isolatedBlockId) || !!(sOwner && sOwner.userData.blockId === isolatedBlockId);
+          sho.visible = !!(showHw && !hideSpan && sBlkMatch && (!sOwner || sOwner.visible));
+        }
+      }
       updateRigHoles(r);
     }
 
@@ -2203,6 +2414,12 @@
       rig.pivotGroup.quaternion.identity();
       rig.pivotGroup.position.copy(rig.pivotPos);
       rig.pivotGroup.updateMatrixWorld(true);
+      if (rig.foldChild) {
+        rig.foldChild.pivotGroup.quaternion.identity();
+        rig.foldChild.pivotGroup.updateMatrixWorld(true);
+        rig.foldChild.meshes.forEach(function (sm) { rootGroup.attach(sm); });
+        (rig.foldChild.hwObjects || []).forEach(function (ho) { hwGroup.attach(ho); });
+      }
       rig.meshes.forEach(function (rm) { rootGroup.attach(rm); });
       (rig.hwObjects || []).forEach(function (ho) { hwGroup.attach(ho); });
 
@@ -2221,7 +2438,8 @@
       var rotAxisVec = UP.clone();
       var openAngle = 0;
       var slideVec = new THREE.Vector3(0, 0, 0);
-      var swingRad = Math.PI * 95 / 180;
+      var swingDeg = mesh.userData.swingDeg || (rig.foldChild ? 162 : 95);
+      var swingRad = Math.PI * swingDeg / 180;
       var flipRad = Math.PI * 82 / 180;
 
       if (mode === "slide") {
@@ -2261,6 +2479,17 @@
       rig.invInitMat = new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z);
       rig.meshes.forEach(function (rm) { rig.pivotGroup.attach(rm); });
       (rig.hwObjects || []).forEach(function (ho) { rig.pivotGroup.attach(ho); });
+      if (rig.foldChild) {
+        var fc = rig.foldChild;
+        var wp = fc.worldPivot;
+        fc.foldAngle = (mode === "left" || mode === "right") ? (openAngle * fc.foldSign) : 0;
+        fc.pivotGroup.position.copy(wp).sub(pivot);
+        fc.pivotGroup.quaternion.identity();
+        fc.pivotGroup.updateMatrixWorld(true);
+        fc.invInitMat = new THREE.Matrix4().makeTranslation(-wp.x, -wp.y, -wp.z);
+        fc.meshes.forEach(function (sm) { fc.pivotGroup.attach(sm); });
+        (fc.hwObjects || []).forEach(function (ho) { fc.pivotGroup.attach(ho); });
+      }
       updateRigHoles(rig);
       markShadowDirty();
     }
@@ -2271,6 +2500,20 @@
       var outSign = detectOutSign(frame, mesh);
       var outDir = frame.nAxis.clone().multiplyScalar(outSign).normalize();
       var mode = detectHingeMode(frame, mesh, outDir);
+      if (!mesh.userData.swingDeg) {
+        var swDeg = mesh.userData.foldSlave ? 162 : 95;
+        if (swDeg < 160) {
+          var fHws = getFacadeHingeHw(frame, mesh.userData.blockId);
+          for (var swi = 0; swi < fHws.length; swi++) {
+            var hn = String(fHws[swi].userData.name || "").toLowerCase();
+            if (hn.indexOf("165") !== -1 || hn.indexOf("155") !== -1 || hn.indexOf("160") !== -1 || hn.indexOf("170") !== -1 || hn.indexOf("175") !== -1 || hn.indexOf("8657") !== -1 || hn.indexOf("широкоуг") !== -1 || hn.indexOf("трансформ") !== -1 || hn.indexOf("карусел") !== -1) {
+              swDeg = 162;
+              break;
+            }
+          }
+        }
+        mesh.userData.swingDeg = swDeg;
+      }
 
       var rigMeshes = [mesh]
         .concat(mesh.userData.attachedBoxMeshes || [])
@@ -2280,29 +2523,55 @@
       var pg = new THREE.Group();
       rootGroup.add(pg);
 
-      var attachedHoles = [];
-      var eps = 2.0;
-      var meshFrames = rigMeshes.map(function (rm) { return { mesh: rm, f: buildPanelFrame(rm) }; });
-      for (var hi = 0; hi < holeCenters.length; hi++) {
-        if (holeOwnerMesh[hi]) continue;
-        var hc = holeCenters[hi];
-        for (var mi = 0; mi < meshFrames.length; mi++) {
-          var mf = meshFrames[mi].f;
-          var pN = hc.dot(mf.nAxis);
-          var pU = hc.dot(mf.sideAxis);
-          var pY = hc.y;
-          if (pN >= mf.minN - eps && pN <= mf.maxN + eps &&
-              pU >= mf.minU - eps && pU <= mf.maxU + eps &&
-              pY >= mf.minY - eps && pY <= mf.maxY + eps) {
-            attachedHoles.push({ hi: hi, owner: meshFrames[mi].mesh });
-            holeOwnerMesh[hi] = meshFrames[mi].mesh;
-            break;
+      function collectHolesForMeshes(mList) {
+        var list = [];
+        var eps = 2.0;
+        var frames = mList.map(function (rm) { return { mesh: rm, f: buildPanelFrame(rm) }; });
+        for (var hi = 0; hi < holeCenters.length; hi++) {
+          if (holeOwnerMesh[hi]) continue;
+          var hc = holeCenters[hi];
+          for (var mi = 0; mi < frames.length; mi++) {
+            var mf = frames[mi].f;
+            var pN = hc.dot(mf.nAxis);
+            var pU = hc.dot(mf.sideAxis);
+            var pY = hc.y;
+            if (pN >= mf.minN - eps && pN <= mf.maxN + eps &&
+                pU >= mf.minU - eps && pU <= mf.maxU + eps &&
+                pY >= mf.minY - eps && pY <= mf.maxY + eps) {
+              list.push({ hi: hi, owner: frames[mi].mesh });
+              holeOwnerMesh[hi] = frames[mi].mesh;
+              break;
+            }
           }
         }
+        return list;
+      }
+
+      var attachedHoles = collectHolesForMeshes(rigMeshes);
+      var foldChild = null;
+      if (mesh.userData.foldSlave && mesh.userData.foldPivotPos) {
+        var slave = mesh.userData.foldSlave;
+        var slaveMeshes = [slave].concat(slave.userData.attachedFacadeMeshes || []);
+        slaveMeshes.forEach(function (sm) { attachDynamicEdge(sm); });
+        var fpg = new THREE.Group();
+        pg.add(fpg);
+        foldChild = {
+          mesh: slave,
+          meshes: slaveMeshes,
+          hwObjects: [],
+          pivotGroup: fpg,
+          worldPivot: mesh.userData.foldPivotPos.clone(),
+          invInitMat: new THREE.Matrix4(),
+          foldSign: (typeof mesh.userData.foldSign === "number") ? mesh.userData.foldSign : -0.45,
+          foldAngle: 0,
+          attachedHoles: collectHolesForMeshes(slaveMeshes)
+        };
       }
 
       var rig = {
         mesh: mesh, meshes: rigMeshes, hwObjects: [], pivotGroup: pg,
+        foldChild: foldChild,
+        foldSpanHw: [],
         pivotPos: new THREE.Vector3(), invInitMat: new THREE.Matrix4(),
         mode: mode, outSign: outSign, outDir: outDir.clone(),
         rotAxisVec: new THREE.Vector3(0, 1, 0),
@@ -2316,7 +2585,7 @@
       return rig;
     }
 
-    // Привязка чашек петель, фасадных креплений и металлических боковин ящиков (направляющие остаются на месте)
+    // Привязка чашек петель, фасадных креплений, угловых петель и металлических боковин ящиков
     function attachHardwareToRigs() {
       if (allHwObjects.length === 0 || animRigs.length === 0) return;
       rootGroup.updateMatrixWorld(true);
@@ -2324,6 +2593,9 @@
       var rigMeshSet = new Set();
       animRigs.forEach(function (rig) {
         rig.meshes.forEach(function (rm) { rigMeshSet.add(rm); });
+        if (rig.foldChild) {
+          rig.foldChild.meshes.forEach(function (sm) { rigMeshSet.add(sm); });
+        }
       });
       var carcassBoxes = [];
       allMeshes.forEach(function (m) {
@@ -2350,6 +2622,17 @@
           mb.expandByScalar(4);
           meshBoxes.push(mb);
         });
+        var slaveBox = null, slaveFrame = null, slaveOutDir = null, sMaxOut = 0;
+        if (rig.foldChild) {
+          slaveBox = new THREE.Box3();
+          rig.foldChild.meshes.forEach(function (sm) {
+            (baseMeshPts.get(sm) || []).forEach(function (pt) { slaveBox.expandByPoint(pt); });
+          });
+          slaveFrame = buildPanelFrame(rig.foldChild.mesh);
+          var sOutSign = (f.center.clone().sub(slaveFrame.center).dot(slaveFrame.nAxis) >= 0) ? 1 : -1;
+          slaveOutDir = slaveFrame.nAxis.clone().multiplyScalar(sOutSign).normalize();
+          sMaxOut = projectPoints(slaveFrame.pts, slaveOutDir)[1];
+        }
         var drwGrps = {};
         rig.meshes.forEach(function (rm) {
           if (rm.userData.drawerGroup > 0) drwGrps[rm.userData.drawerGroup] = true;
@@ -2363,7 +2646,7 @@
         return {
           rig: rig, frame: f, outDir: outDir,
           fMinOut: prOut[0], fMaxOut: prOut[1],
-          cups: cups, fullBox: fullBox, meshBoxes: meshBoxes, drwGrps: drwGrps
+          cups: cups, fullBox: fullBox, slaveBox: slaveBox, slaveFrame: slaveFrame, slaveOutDir: slaveOutDir, sMaxOut: sMaxOut, meshBoxes: meshBoxes, drwGrps: drwGrps
         };
       });
 
@@ -2382,9 +2665,60 @@
         return true;
       }
 
+      function rotPtY(pt, pivot, ang) {
+        var c = Math.cos(ang), s = Math.sin(ang);
+        var dx = pt.x - pivot.x, dz = pt.z - pivot.z;
+        return new THREE.Vector3(pivot.x + dx * c + dz * s, pt.y, pivot.z - dx * s + dz * c);
+      }
+      function pokesThroughDoor(pts, pivot, ang, doorFrame, doorOutDir, doorFrontOut) {
+        var ts = [0.35, 0.7, 1.0];
+        for (var ti = 0; ti < ts.length; ti++) {
+          var a = ang * ts[ti];
+          for (var pi = 0; pi < pts.length; pi++) {
+            var rp = rotPtY(pts[pi], pivot, a);
+            if (rp.dot(doorOutDir) > doorFrontOut - 3.5) {
+              var pU = rp.dot(doorFrame.sideAxis);
+              if (pU >= doorFrame.minU - 18 && pU <= doorFrame.maxU + 18) return true;
+            }
+          }
+        }
+        return false;
+      }
+
       allHwObjects.forEach(function (ho) {
         var u = ho.userData;
         var k = u.hwKind;
+        if (k === "hinge" || k === "hinge_cup" || k === "hinge_arm" || k === "hinge_plate") {
+          for (var fi0 = 0; fi0 < rigInfos.length; fi0++) {
+            var ri0 = rigInfos[fi0];
+            var fc = ri0.rig.foldChild;
+            if (!fc || !ri0.slaveBox || !ri0.slaveFrame) continue;
+            var rBlk0 = ri0.rig.mesh.userData.blockId || 0;
+            if (u.blockId && rBlk0 && u.blockId !== rBlk0) continue;
+            var wp = fc.worldPivot;
+            var dXZ = Math.hypot(u.center.x - wp.x, u.center.z - wp.z);
+            if (dXZ > 78 || u.center.y < ri0.frame.minY - 18 || u.center.y > ri0.frame.maxY + 18) continue;
+            var pokesIfSlave = pokesThroughDoor(u.pts, wp, fc.foldAngle, ri0.frame, ri0.outDir, ri0.fMaxOut);
+            var pokesIfMaster = pokesThroughDoor(u.pts, wp, -fc.foldAngle, ri0.slaveFrame, ri0.slaveOutDir, ri0.sMaxOut);
+            var dToMaster = ri0.fullBox.distanceToPoint(u.center);
+            var dToSlave = ri0.slaveBox.distanceToPoint(u.center);
+            var attachToSlave = (!pokesIfSlave && pokesIfMaster) ? true : ((pokesIfSlave && !pokesIfMaster) ? false : (dToSlave < dToMaster));
+            if (attachToSlave) {
+              u.ownerMesh = fc.mesh;
+              fc.hwObjects.push(ho);
+              fc.pivotGroup.attach(ho);
+            } else {
+              u.ownerMesh = ri0.rig.mesh;
+              ri0.rig.hwObjects.push(ho);
+              ri0.rig.pivotGroup.attach(ho);
+            }
+            if (pokesIfSlave && pokesIfMaster) {
+              u.foldRigRef = ri0.rig;
+              ri0.rig.foldSpanHw.push(ho);
+            }
+            return;
+          }
+        }
         if (k === "hinge_arm" || k === "hinge_plate" || k === "slide") return;
         var targetRig = null;
 
@@ -2638,8 +2972,9 @@
     linkCoupeDoors();
     linkFacadeGroups();
     linkDrawersToFacades();
+    linkCornerFoldDoors();
     allMeshes.forEach(function (m) {
-      if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster) {
+      if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster && !m.userData.foldMaster) {
         ensureFacadeRig(m);
       }
     });
@@ -2765,7 +3100,7 @@
 
     document.getElementById("mdl-dims").textContent = Math.round(size.x) + " × " + Math.round(size.y) + " × " + Math.round(size.z) + " мм";
     // --- КОНЕЦ ЧАСТИ 2 ИЗ 3 (нажмите Enter и вставьте Часть 3) ---
-	// --- НАЧАЛО ЧАСТИ 3 ИЗ 3 ---
+    // --- НАЧАЛО ЧАСТИ 3 ИЗ 3 ---
     // --- Пол: сетка, матовый ламинат/плитка + цвет + поворот 0/90/180/270° + тени ---
     var maxDim = Math.max(size.x, size.y, size.z, 500);
     var gridSize = Math.ceil((maxDim * 2.2) / 500) * 500;
@@ -3253,10 +3588,10 @@
 
         var k = u.hwKind;
         if (k !== "fastener" && k !== "hinge") continue;
-		if (k === "fastener" && u.box) {
-  var hMaxDim = Math.max(u.box.max.x - u.box.min.x, u.box.max.y - u.box.min.y, u.box.max.z - u.box.min.z);
-  if (hMaxDim > 120) continue;
-}
+        if (k === "fastener" && u.box) {
+          var hMaxDim = Math.max(u.box.max.x - u.box.min.x, u.box.max.y - u.box.min.y, u.box.max.z - u.box.min.z);
+          if (hMaxDim > 120) continue;
+        }
         if (panelInfos.length === 0) continue;
 
         var bestPenPanel = null;
@@ -3338,6 +3673,7 @@
       rigSet.forEach(function (r) {
         blkRigs.push(r);
         r.meshes.forEach(function (rm) { rigMeshesSet.add(rm); });
+        if (r.foldChild) r.foldChild.meshes.forEach(function (sm) { rigMeshesSet.add(sm); });
       });
 
       var carcass = blkMeshes.filter(function (m) { return !rigMeshesSet.has(m); });
@@ -3400,6 +3736,10 @@
       var topPanels = [];
       var backPanels = [];
       var bottomPanels = [];
+      var frontFillers = [];
+      var frontPanels = [];
+      var leftOverlays = [];
+      var rightOverlays = [];
 
       carcass.forEach(function (m) {
         var pts = baseMeshPts.get(m) || [];
@@ -3408,7 +3748,7 @@
         var pY = projectPoints(pts, UP);
         var pF = projectPoints(pts, frontDir);
         var wR = pR[1] - pR[0], wY = pY[1] - pY[0], wF = pF[1] - pF[0];
-        var nLow = String(m.userData.name || "").toLowerCase();
+        var nLow = String(m.userData.name || "").toLowerCase().split(String.fromCharCode(92)).join("/");
 
         if (m.userData.isBackPanel || (wF <= 22 && wR > 90 && wY > 90 && pF[0] <= minF + 50)) {
           backPanels.push(m);
@@ -3424,14 +3764,15 @@
           return;
         }
 
-        // Левая и правая боковины
+        // Левая и правая боковины (+ отдельные накладные боковины вроде «Бок\накладка»)
         var isVertSide = (wR <= 48 && wY > 80 && wF > 80);
+        var isSideOv = isVertSide && (nLow.indexOf("бок") !== -1 || nLow.indexOf("стойк") !== -1 || nLow.indexOf("стенк") !== -1 || nLow.indexOf("торц") !== -1 || nLow.indexOf("торец") !== -1) && (nLow.indexOf("наклад") !== -1 || nLow.indexOf("фасад") !== -1 || nLow.indexOf("декор") !== -1 || nLow.indexOf("фальш") !== -1 || nLow.indexOf("видим") !== -1);
         if (isVertSide && pR[0] <= minR + 45) {
-          leftPanels.push(m);
+          if (isSideOv) leftOverlays.push(m); else leftPanels.push(m);
           return;
         }
         if (isVertSide && pR[1] >= maxR - 45) {
-          rightPanels.push(m);
+          if (isSideOv) rightOverlays.push(m); else rightPanels.push(m);
           return;
         }
 
@@ -3446,6 +3787,15 @@
         // Внутренние полки и горизонты
         if (wY <= 48 && pY[0] > minY + 45 && pY[1] < maxY - 45 && wR > 80 && wF > 80) {
           shelves.push(m);
+          return;
+        }
+
+        // Фасадные планки (бленды/доборы) и фальшпанели в передней плоскости — просто отходят вперёд
+        if (wF <= 48 && wY > 80 && pF[1] >= maxF - 75) {
+          var isFalsePan = (nLow.indexOf("фальш") !== -1 || nLow.indexOf("ф/панель") !== -1 || nLow.indexOf("ф.панель") !== -1 || nLow.indexOf("ф-панель") !== -1 || nLow.indexOf("фпанель") !== -1);
+          var isFillStrip = !isFalsePan && (nLow.indexOf("фасад") !== -1 || nLow.indexOf("планк") !== -1 || nLow.indexOf("бленд") !== -1 || nLow.indexOf("добор") !== -1 || /(^|[^а-яёa-z])(пл|фп|ф[./]п)([.\s]|$)/i.test(nLow) || (wR <= 140 && pF[1] >= maxF - 12));
+          if (isFillStrip) frontFillers.push(m);
+          else frontPanels.push(m);
           return;
         }
       });
@@ -3530,6 +3880,9 @@
       var leftBotConf = findBottomConfirmatsForSides(leftPanels);
       var rightConf = findConfirmatsForPanels(rightPanels, rightMoveDir);
       var rightBotConf = findBottomConfirmatsForSides(rightPanels);
+      var frontFillConf = findConfirmatsForPanels(frontFillers, frontDir);
+      var frontConf = findConfirmatsForPanels(frontPanels, frontDir);
+      var frontBotConf = findBottomConfirmatsForSides(frontPanels);
       var topConf = findConfirmatsForPanels(topPanels, topDir);
       var backConf = findConfirmatsForPanels(backPanels, backDir);
 
@@ -3541,6 +3894,11 @@
           r.meshes.forEach(function (rm) {
             (baseMeshPts.get(rm) || []).forEach(function (pt) { b.expandByPoint(pt); });
           });
+          if (r.foldChild) {
+            r.foldChild.meshes.forEach(function (sm) {
+              (baseMeshPts.get(sm) || []).forEach(function (pt) { b.expandByPoint(pt); });
+            });
+          }
           b.expandByScalar(95);
           return b;
         });
@@ -3605,6 +3963,31 @@
         });
       }
 
+      // 1б. Фасадные планки, бленды и доборы — просто отходят вперёд без поворота
+      if (frontFillers.length > 0) {
+        var stFFConf = -1;
+        if (frontFillConf.length > 0) stFFConf = addStep("Выкручивание крепежа фасадных планок");
+        var stFF = addStep("Отвод фасадных планок");
+        var ffVec = frontDir.clone().multiplyScalar(distFront);
+        registerMovingPanels(frontFillers, ffVec, stFF);
+        frontFillConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stFFConf, vec1: frontDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stFF, vec2: ffVec.clone()
+          });
+        });
+      }
+
+      // 1в. Накладные боковины (Бок\накладка) — отходят в сторону до выкручивания конфирматов и основных боковин
+      if (leftOverlays.length > 0 || rightOverlays.length > 0) {
+        var stSideOv = addStep("Отвод накладной боковины");
+        var distOv = distSide + distConf + 85;
+        if (leftOverlays.length > 0) registerMovingPanels(leftOverlays, leftDir.clone().multiplyScalar(distOv), stSideOv);
+        if (rightOverlays.length > 0) registerMovingPanels(rightOverlays, rightMoveDir.clone().multiplyScalar(distOv), stSideOv);
+      }
+
       // 2. Ящики с фасадами выдвигаются (уже после открытия дверей, если они есть)
       if (drawerRigs.length > 0) {
         var stDrw = addStep("Выдвижение ящиков с фасадами");
@@ -3658,6 +4041,31 @@
           movingHw.push({
             ho: ho, basePos: ho.userData.basePos.clone(),
             step1Idx: stRConf, vec1: botDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: -1, vec2: null
+          });
+        });
+      }
+
+      // 4б. Фальшпанели — отходят вперёд без поворота после освобождения боковинами
+      if (frontPanels.length > 0) {
+        var stFPConf = -1;
+        if (frontConf.length > 0 || frontBotConf.length > 0) stFPConf = addStep("Выкручивание конфирматов фальшпанели");
+        var stFP = addStep("Отвод фальшпанели");
+        var fpVec = frontDir.clone().multiplyScalar(Math.round(distFront * 0.58));
+        registerMovingPanels(frontPanels, fpVec, stFP);
+        frontConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stFPConf, vec1: frontDir.clone().multiplyScalar(distConf), delayHalf: false,
+            step2Idx: stFP, vec2: fpVec.clone()
+          });
+        });
+        frontBotConf.forEach(function (ho) {
+          ho.userData.explodeBlockId = blkId;
+          movingHw.push({
+            ho: ho, basePos: ho.userData.basePos.clone(),
+            step1Idx: stFPConf, vec1: botDir.clone().multiplyScalar(distConf), delayHalf: false,
             step2Idx: -1, vec2: null
           });
         });
@@ -3718,7 +4126,7 @@
       assignBlockHolesToPanels(blkId, carcass, movingMeshes);
       var roleSets = {
         horiz: new Set(shelves.concat(topPanels).concat(bottomPanels)),
-        side: new Set(leftPanels.concat(rightPanels))
+        side: new Set(leftPanels.concat(rightPanels).concat(frontPanels).concat(leftOverlays).concat(rightOverlays))
       };
       assignBlockHardwareToPanels(blkId, blkBox, carcass, movingMeshes, movingHw, roleSets);
       rebuildStaticEdges();
@@ -3893,7 +4301,8 @@
         var u = ho.userData;
         var owner = u.ownerMesh;
         var blkMatch = (isolatedBlockId === 0) || (u.blockId === isolatedBlockId) || (u.explodeBlockId === isolatedBlockId) || !!(owner && owner.userData.blockId === isolatedBlockId);
-        ho.visible = !!(showHw && blkMatch && (!owner || owner.visible));
+        var hiddenByFold = !!(u.foldRigRef && u.foldRigRef.curOpen > 0.02);
+        ho.visible = !!(showHw && !hiddenByFold && blkMatch && (!owner || owner.visible));
       });
       allCutMeshes.forEach(function (cm) { cm.visible = showCuts && !drawingMode; });
       document.getElementById("hidden-cnt").textContent = hiddenCnt;
@@ -4026,7 +4435,7 @@
       if (hideFacades) { hideFacades = false; syncUiButtons(); }
       var nextState = allFacadesOpened ? 0 : 1;
       allMeshes.forEach(function (m) {
-        if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster) {
+        if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster && !m.userData.foldMaster) {
           ensureFacadeRig(m).targetOpen = nextState;
         }
       });
@@ -4401,6 +4810,7 @@
 
     function getControlMesh(m) {
       if (!m) return null;
+      if (m.userData.foldMaster) return getControlMesh(m.userData.foldMaster);
       if (m.userData.coupeMaster) return m.userData.coupeMaster;
       if (m.userData.facadeMaster) return m.userData.facadeMaster;
       if (m.userData.drawerMaster) return m.userData.drawerMaster;
@@ -4635,7 +5045,7 @@
           m.userData.isFacade = !!ms.f;
           if (typeof ms.cp !== "undefined") m.userData.isCoupeDoor = !!ms.cp;
           m.userData.isBackPanel = !!ms.bp;
-          if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster) {
+          if (m.userData.isFacade && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster && !m.userData.foldMaster) {
             var rig = ensureFacadeRig(m);
             if (ms.mode && ms.outSign) configureRigGeometry(m, ms.mode, ms.outSign);
             rig.targetOpen = ms.open ? 1 : 0;
