@@ -26,6 +26,10 @@
   .title { font-weight: 700; font-size: 13px; padding: 0 5px; white-space: nowrap; }
   .dims { font-size: 12px; color: #5b6577; padding-right: 4px; white-space: nowrap; }
   body.dark .dims { color: #9aa5b8; }
+  .proj-lbl { font-size: 11px; font-weight: 700; color: #64748b; padding-left: 4px; white-space: nowrap; }
+  body.dark .proj-lbl { color: #94a3b8; }
+  .proj-val { font-size: 13px; font-weight: 700; color: #0f172a; padding: 0 6px 0 2px; white-space: nowrap; }
+  body.dark .proj-val { color: #f1f5f9; }
   button, select { border: 1px solid #d5dbe5; background: #fff; color: #242b38; font-size: 12px; font-weight: 600; padding: 6px 9px; border-radius: 7px; cursor: pointer; transition: 0.15s; white-space: nowrap; font-family: inherit; }
   body.dark button, body.dark select { background: #242b3a; color: #e2e8f0; border-color: #384152; }
   button:hover, select:hover { border-color: #3b82f6; color: #2563eb; }
@@ -171,6 +175,10 @@
     <span class="brand">★ PROектирование / PROмебель ★</span>
     <span class="title" id="mdl-title"></span>
     <span class="dims" id="mdl-dims"></span>
+  </div>
+  <div class="group" id="proj-name-group" style="display:none;">
+    <span class="proj-lbl">Проект:</span>
+    <span class="proj-val" id="proj-name-view"></span>
   </div>
   <div class="group">
     <button id="btn-open-facades" title="Плавно открыть или закрыть все фасады, купе и ящики">Открыть фасады</button>
@@ -409,8 +417,17 @@
   });
 
   function initViewer(MODEL_DATA) {
-    document.title = (MODEL_DATA.title || "3D Модель") + " — ★ PROектирование / PROмебель ★";
+    var projectName = "";
+    function setProjectName(val) {
+      projectName = String(val || "").trim();
+      var grp = document.getElementById("proj-name-group");
+      var lbl = document.getElementById("proj-name-view");
+      if (lbl) lbl.textContent = projectName;
+      if (grp) grp.style.display = projectName ? "flex" : "none";
+      document.title = (projectName || MODEL_DATA.title || "3D Модель") + " — ★ PROектирование / PROмебель ★";
+    }
     document.getElementById("mdl-title").textContent = MODEL_DATA.title || "3D Модель";
+    setProjectName(MODEL_DATA.projectName || (MODEL_DATA.savedState && MODEL_DATA.savedState.projectName) || "");
     document.getElementById("holes-cnt").textContent = (MODEL_DATA.holes || []).length;
 
     var toastTimer = null;
@@ -6292,7 +6309,7 @@
       if (annotCanvas && annotItems.length > 0) {
         octx.drawImage(annotCanvas, 0, 0, out.width, out.height);
       }
-      var safeName = String(MODEL_DATA.title || "3D_model").replace(/[\\/:*?"<>|]/g, "_");
+      var safeName = String(projectName || MODEL_DATA.title || "3D_model").replace(/[\\/:*?"<>|]/g, "_");
       var link = document.createElement("a");
       link.download = safeName + "_screen.png";
       link.href = out.toDataURL("image/png");
@@ -7073,6 +7090,7 @@
         syncUiButtons();
         return;
       }
+      if (typeof st.projectName === "string") setProjectName(st.projectName);
       if (st.matColors && st.matColors.length) {
         for (var i = 0; i < st.matColors.length && i < threeMats.length; i++) {
           if (st.matColors[i]) setMaterialHex(threeMats[i], st.matColors[i]);
