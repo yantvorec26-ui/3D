@@ -178,18 +178,22 @@
   body.dark .text-inp { background: #141820; color: #e2e8f0; border-color: #384152; }
   .err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #fff; color: #b91c1c; padding: 24px; text-align: center; z-index: 99; }
 
-  /* Эффекты мышки: Конфирмат */
+ /* Эффекты мышки: Конфирмат и Отвёртка */
   body.fx-confirmat, body.fx-confirmat * { cursor: none !important; }
   .cf-cursor { position: fixed; top: 0; left: 0; width: 44px; height: 44px; pointer-events: none; z-index: 9999; display: none; will-change: transform; filter: drop-shadow(0 2px 3px rgba(15,23,42,0.38)); }
   body.fx-confirmat .cf-cursor.visible { display: block; }
   .cf-cursor svg { position: absolute; top: -3px; left: -3px; width: 44px; height: 44px; overflow: visible; }
+  .cf-cursor .fx-svg { display: none; }
+  .cf-cursor[data-fx="confirmat"] .fx-svg-confirmat { display: block; }
+  .cf-cursor[data-fx="screwdriver"] .fx-svg-screwdriver { display: block; }
   .cf-body { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
-  .cf-cursor.screwing .cf-body { transform: translate(-4px, -4px) scale(0.95); }
-  .cf-cursor.screwing .cf-threads { animation: cfThreadSpin 0.15s linear 2; }
-  .cf-cursor.screwing .cf-head-shine { animation: cfHeadSpin 0.15s linear 2; }
+  .cf-cursor.screwing .cf-body { transform: translate(-3.5px, -3.5px) scale(0.95); }
+  .cf-cursor.screwing .cf-threads { animation: cfThreadSpin 0.24s linear infinite; }
+  .cf-cursor.screwing .cf-head-shine { animation: cfHeadSpin 0.24s linear infinite; }
+  .cf-cursor.screwing .sd-spin { animation: sdAxisSpin 0.48s linear infinite; }
   @keyframes cfThreadSpin { from { transform: translateX(0px); } to { transform: translateX(4px); } }
   @keyframes cfHeadSpin { 0% { transform: translateY(3.8px); opacity: 0.9; } 50% { transform: translateY(0px); opacity: 1; } 100% { transform: translateY(-3.8px); opacity: 0.25; } }
-
+  @keyframes sdAxisSpin { from { transform: translateY(0px); } to { transform: translateY(4px); } }
   @media (max-width: 720px) {
     .topbar { top: 8px; left: 8px; right: 8px; justify-content: center; gap: 0; }
     .topbar .group:first-child {
@@ -281,8 +285,8 @@
 <canvas id="annot-canvas"></canvas>
 <input type="text" id="annot-text-inp" placeholder="Введите текст и Enter...">
 <div id="toast" class="toast"></div>
-<div id="cf-cursor" class="cf-cursor" aria-hidden="true">
-  <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div id="cf-cursor" class="cf-cursor" data-fx="confirmat" aria-hidden="true">
+  <svg class="fx-svg fx-svg-confirmat" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="cf-metal" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#f8fafc"/>
@@ -323,6 +327,83 @@
           <line class="cf-head-shine" x1="28.5" y1="0" x2="34.2" y2="0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
         </g>
         <line x1="33.1" y1="-5.6" x2="33.1" y2="5.6" stroke="#78350f" stroke-width="0.85" opacity="0.7"/>
+      </g>
+    </g>
+  </svg>
+  <svg class="fx-svg fx-svg-screwdriver" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sd-shaft" x1="0" y1="-2.2" x2="0" y2="2.2" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="40%" stop-color="#cbd5e1"/>
+        <stop offset="100%" stop-color="#64748b"/>
+      </linearGradient>
+      <linearGradient id="sd-cyl-shade" x1="0" y1="-6.2" x2="0" y2="6.2" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+        <stop offset="32%" stop-color="#ffffff" stop-opacity="0.06"/>
+        <stop offset="70%" stop-color="#000000" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.46"/>
+      </linearGradient>
+      <clipPath id="sd-shaft-clip">
+        <path d="M0,-0.8 L3.8,-1.7 L16.2,-1.7 L16.2,1.7 L3.8,1.7 L0,0.8 Z"/>
+      </clipPath>
+      <clipPath id="sd-collar-clip">
+        <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z"/>
+      </clipPath>
+      <clipPath id="sd-handle-clip">
+        <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z"/>
+      </clipPath>
+    </defs>
+    <g class="cf-body">
+      <g transform="translate(3,3) rotate(45)">
+        <!-- Жало и крестовой наконечник -->
+        <path d="M0,-0.8 L3.8,-1.7 L16.4,-1.7 L16.4,1.7 L3.8,1.7 L0,0.8 Z" fill="url(#sd-shaft)" stroke="#1e293b" stroke-width="0.9" stroke-linejoin="round"/>
+        <g clip-path="url(#sd-shaft-clip)">
+          <g class="sd-spin">
+            <line x1="0.4" y1="-8" x2="16" y2="-8" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+            <line x1="0.4" y1="-6" x2="5.4" y2="-6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+            <line x1="0.4" y1="-4" x2="16" y2="-4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+            <line x1="0.4" y1="-2" x2="5.4" y2="-2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+            <line x1="0.4" y1="0" x2="16" y2="0" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+            <line x1="0.4" y1="2" x2="5.4" y2="2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+            <line x1="0.4" y1="4" x2="16" y2="4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+            <line x1="0.4" y1="6" x2="5.4" y2="6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+          </g>
+        </g>
+        <path d="M0.4,0 L4.3,-1.05 L4.8,0 L4.3,1.05 Z" fill="#334155" opacity="0.52"/>
+        <!-- Передний упор (чёрно-жёлтое кольцо) -->
+        <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z" fill="#181c22"/>
+        <g clip-path="url(#sd-collar-clip)">
+          <g class="sd-spin">
+            <rect x="16.8" y="-13.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="-9.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="-5.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="-1.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="2.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="6.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+            <rect x="16.8" y="10.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          </g>
+          <rect x="15.5" y="-6" width="6.5" height="12" fill="url(#sd-cyl-shade)"/>
+        </g>
+        <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z" fill="none" stroke="#0f172a" stroke-width="0.95"/>
+        <!-- Чёрная ребристая шейка -->
+        <rect x="20.8" y="-3.5" width="3.1" height="7.0" fill="#181c22" stroke="#0f172a" stroke-width="0.85"/>
+        <line x1="21.9" y1="-3.2" x2="21.9" y2="3.2" stroke="#475569" stroke-width="0.7" opacity="0.65"/>
+        <line x1="22.9" y1="-3.2" x2="22.9" y2="3.2" stroke="#475569" stroke-width="0.7" opacity="0.65"/>
+        <!-- Основная жёлто-чёрная ребристая рукоятка -->
+        <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z" fill="#181c22"/>
+        <g clip-path="url(#sd-handle-clip)">
+          <g class="sd-spin">
+            <rect x="24.6" y="-13.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="-9.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="-5.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="-1.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="2.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="6.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+            <rect x="24.6" y="10.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          </g>
+          <rect x="23" y="-7" width="15.5" height="14" fill="url(#sd-cyl-shade)"/>
+        </g>
+        <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z" fill="none" stroke="#0f172a" stroke-width="0.95"/>
       </g>
     </g>
   </svg>
@@ -592,7 +673,11 @@
   </div>
   <div class="sec-title" id="mouse-fx-sec">Эффекты мышки</div>
   <div class="ctrl-box" id="mouse-fx-box">
-    <button id="btn-mouse-fx" style="width:100%;" title="Заменить указатель мыши на конфирмат с эффектом закручивания">Конфирмат: Выкл</button>
+ <select id="mouse-fx-select" title="Выбрать эффект указателя мыши">
+      <option value="none">Стандарт (выкл)</option>
+      <option value="confirmat">Конфирмат</option>
+      <option value="screwdriver">Отвёртка</option>
+    </select>
   </div>
   <div class="sec-title">Присадка, фурнитура и пазы</div>
   <div class="legend-row"><span class="dot" style="background:#2563eb;"></span><span>Ø 26 мм и более (чашки петель)</span></div>
@@ -3168,48 +3253,50 @@
     setMatPanelOpen(false);
     onEl("btn-mat-panel", "click", function () { setMatPanelOpen(!matPanelOpen); });
 
-    // --- Эффекты мышки: Конфирмат ---
+   // --- Эффекты мышки: Конфирмат и Отвёртка ---
     var MOUSE_FX_KEY = "bazis3d_mouse_fx";
-    var mouseFx = false;
+    var mouseFx = "none";
     var cfCursorEl = document.getElementById("cf-cursor");
     var cfScrewTimer = null;
     var cfHolding = false;
-    try { mouseFx = localStorage.getItem(MOUSE_FX_KEY) === "1"; } catch (e) {}
+    try {
+      var savedFx = localStorage.getItem(MOUSE_FX_KEY);
+      if (savedFx === "1" || savedFx === "confirmat") mouseFx = "confirmat";
+      else if (savedFx === "screwdriver") mouseFx = "screwdriver";
+      else mouseFx = "none";
+    } catch (e) {}
     if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing");
 
     function applyMouseFx() {
       var isTouchOnly = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-      var active = mouseFx && !isTouchOnly;
+      var active = (mouseFx !== "none") && !isTouchOnly;
       document.body.classList.toggle("fx-confirmat", active);
-      if (!active && cfCursorEl) cfCursorEl.classList.remove("visible", "screwing");
-      var btn = document.getElementById("btn-mouse-fx");
-      if (btn) {
-        btn.classList.toggle("active", mouseFx);
-        btn.textContent = mouseFx ? "Конфирмат: Вкл" : "Конфирмат: Выкл";
+      if (cfCursorEl) {
+        if (active) cfCursorEl.setAttribute("data-fx", mouseFx);
+        else cfCursorEl.classList.remove("visible", "screwing");
       }
+      var sel = document.getElementById("mouse-fx-select");
+      if (sel && sel.value !== mouseFx) sel.value = mouseFx;
     }
     applyMouseFx();
 
-    onEl("btn-mouse-fx", "click", function (e) {
-      mouseFx = !mouseFx;
-      try { localStorage.setItem(MOUSE_FX_KEY, mouseFx ? "1" : "0"); } catch (err) {}
+    onEl("mouse-fx-select", "change", function () {
+      mouseFx = this.value || "none";
+      try { localStorage.setItem(MOUSE_FX_KEY, mouseFx); } catch (err) {}
       applyMouseFx();
-      if (mouseFx && cfCursorEl && e && typeof e.clientX === "number" && (e.clientX || e.clientY)) {
-        cfCursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-        cfCursorEl.classList.add("visible");
-      }
-      showToast(mouseFx ? "Эффект мышки «Конфирмат» включён" : "Стандартный указатель мышки");
+      var labels = { none: "Стандартный указатель мышки", confirmat: "Эффект мышки: Конфирмат", screwdriver: "Эффект мышки: Отвёртка" };
+      showToast(labels[mouseFx] || labels.none);
     });
 
     window.addEventListener("pointermove", function (e) {
-      if (!mouseFx || !cfCursorEl) return;
+      if (mouseFx === "none" || !cfCursorEl) return;
       if (e.pointerType === "touch") { cfCursorEl.classList.remove("visible", "screwing"); return; }
       cfCursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
       cfCursorEl.classList.add("visible");
     }, { passive: true });
 
     window.addEventListener("pointerdown", function (e) {
-      if (!mouseFx || !cfCursorEl || e.pointerType === "touch") return;
+      if (mouseFx === "none" || !cfCursorEl || e.pointerType === "touch") return;
       cfCursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
       cfCursorEl.classList.add("visible");
       cfHolding = true;
@@ -3220,7 +3307,7 @@
       cfScrewTimer = setTimeout(function () {
         cfScrewTimer = null;
         if (!cfHolding && cfCursorEl) cfCursorEl.classList.remove("screwing");
-      }, 280);
+      }, 360);
     }, { passive: true });
 
     function stopConfirmatScrew() {
@@ -3231,7 +3318,6 @@
     window.addEventListener("pointercancel", stopConfirmatScrew, { passive: true });
     document.addEventListener("mouseleave", function () { if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing"); });
     window.addEventListener("blur", function () { cfHolding = false; if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing"); });
-
     var raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), downPos = { x: 0, y: 0 }, lastTapTime = 0, lastTapPos = { x: 0, y: 0 };
     function clearSelection() { if (selectedMesh) { selectedMesh.material = drawingMode ? drawFillMat : selectedMesh.userData.origMat; selectedMesh = null; requestRender(); } document.getElementById("sel-info").innerHTML = "<span style=\"color:#64748b;\">Кликните по детали · 2× клик по фасаду, купе или ящику — открыть</span>"; document.getElementById("sel-actions").style.display = "none"; }
     function getControlMesh(m) { if (!m) return null; if (m.userData.foldMaster) return getControlMesh(m.userData.foldMaster); if (m.userData.coupeMaster) return m.userData.coupeMaster; if (m.userData.facadeMaster) return m.userData.facadeMaster; if (m.userData.drawerMaster) return m.userData.drawerMaster; if (m.userData.isFacade || m.userData.isInnerDrawerFront) return m; return null; }
