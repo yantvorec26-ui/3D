@@ -178,17 +178,70 @@
   body.dark .text-inp { background: #141820; color: #e2e8f0; border-color: #384152; }
   .err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #fff; color: #b91c1c; padding: 24px; text-align: center; z-index: 99; }
 
-  @media (max-width: 720px) {
-    .topbar { top: 8px; left: 8px; right: 60px; gap: 4px; }
-    .group { padding: 5px 8px; gap: 4px; }
-    .brand { font-size: 11px; }
-    .title, .dims { font-size: 11px; }
-    .proj-inp { min-width: 110px; max-width: 55vw; font-size: 12px; }
-    .fab-toggle { width: 42px; height: 42px; }
-    #btn-toggle-left { top: 88px; left: 8px; }
-    #btn-toggle-right { top: 8px; right: 8px; }
-    .left-panel { top: 138px; left: 8px; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 152px); }
-    .sidebar { top: 58px; right: 8px; width: min(306px, calc(100vw - 16px)); max-height: calc(100vh - 70px); }
+ @media (max-width: 720px) {
+    .topbar { top: 8px; left: 8px; right: 8px; justify-content: center; gap: 0; }
+    .topbar .group:first-child {
+      position: fixed;
+      bottom: 8px;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      left: 54px;
+      right: 54px;
+      min-height: 40px;
+      padding: 4px 8px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .topbar .group:first-child .brand { font-size: 9.5px; padding: 0; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .group:first-child .title { font-size: 9.5px; font-weight: 600; padding: 0; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .group:first-child .dims { display: none; }
+
+    .topbar .group:last-child { padding: 3px 9px; gap: 4px; border-radius: 8px; max-width: calc(100vw - 16px); }
+    .proj-lbl { font-size: 10px; padding-left: 0; }
+    .proj-inp { font-size: 11px; padding: 2px 5px; min-width: 80px; max-width: calc(100vw - 95px); text-overflow: ellipsis; }
+
+    .fab-toggle { width: 40px; height: 40px; border-radius: 10px; }
+    .fab-toggle svg { width: 22px; height: 22px; }
+    #btn-toggle-left { top: auto; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 8px; }
+    #btn-toggle-right { top: auto; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); right: 8px; }
+
+    .left-panel, .sidebar {
+      top: auto;
+      bottom: 56px;
+      bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-height: 36vh;
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 11px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .left-panel.collapsed, .sidebar.collapsed { transform: translateY(120%); opacity: 0; pointer-events: none; }
+
+    .panel-hdr { font-size: 11px; margin-bottom: 5px; padding-bottom: 4px; }
+    .sec-title { font-size: 9.5px; margin: 7px 0 4px; }
+    .lp-grid, .lp-grid-3, .lp-stack { gap: 4px; }
+    .left-panel button, .left-panel select, .sidebar button, .sidebar select,
+    .lp-grid button, .lp-grid-3 button, .lp-stack button { font-size: 10.5px; padding: 4px 6px; border-radius: 6px; }
+    .left-panel button.mini-btn, .sidebar button.mini-btn { font-size: 10px; padding: 3px 6px; }
+    #btn-drawing, #btn-drawing-dark { font-size: 10px; padding: 4px 3px; }
+    #btn-dims, #btn-auto-dims { font-size: 9.5px; padding: 4px 3px; gap: 3px; }
+    .btn-ico { width: 13px; height: 13px; }
+
+    .ctrl-box { gap: 5px; }
+    .ctrl-row { font-size: 10px; gap: 6px; }
+    .ctrl-row > span:first-child { min-width: 72px; }
+    .ctrl-row .val-lbl { min-width: 30px; font-size: 10px; }
+    .prop-row { padding: 3px 0; font-size: 10.5px; }
+    .legend-row { font-size: 10px; padding: 2px 0; gap: 6px; }
+    .annot-bar { bottom: 58px; padding: 6px 8px; gap: 4px; }
+    .ad-pick-banner { top: 44px; font-size: 11px; padding: 5px 8px 5px 10px; }
+    .toast { bottom: 60px; font-size: 11px; }
     .hint { display: none; }
   }
 </style>
