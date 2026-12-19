@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>★ PROектирование / PROмебель ★ — 3D Просмотр</title>
+<title>★ PROект / PROмебель ★ — 3D Просмотр</title>
 <style>
   :root { --ico-bg: #ffffff; }
   body.dark { --ico-bg: #1e2533; }
@@ -249,7 +249,7 @@
 <body>
 <div id="loader-bg" class="loader-bg">
   <div class="loader-card">
-    <div class="loader-brand">★ PROектирование / PROмебель ★</div>
+    <div class="loader-brand">★ PROект / PROмебель ★</div>
     <div id="loader-title" class="loader-title">Загрузка 3D-модели</div>
     <div id="loader-spinner" class="spinner"></div>
     <div id="loader-msg" class="loader-msg">Получаем данные проекта...</div>
@@ -296,7 +296,7 @@
 
 <div class="topbar" id="topbar">
   <div class="group">
-    <span class="brand">★ PROектирование / PROмебель ★</span>
+    <span class="brand">★ PROект / PROмебель ★</span>
     <span class="title" id="mdl-title"></span>
     <span class="dims" id="mdl-dims"></span>
   </div>
@@ -2676,7 +2676,7 @@
     function setProjectName(val, fromInput) {
       projectName = String(val || "").trim();
       var inp = document.getElementById("proj-name-inp"); if (inp) { if (!fromInput) inp.value = projectName; resizeProjInput(inp); }
-      document.title = (projectName || MODEL_DATA.title || "3D Модель") + " — ★ PROектирование / PROмебель ★";
+      document.title = (projectName || MODEL_DATA.title || "3D Модель") + " — ★ PROект / PROмебель ★";
     }
     var projInpEl = document.getElementById("proj-name-inp");
     if (projInpEl) { projInpEl.addEventListener("input", function () { setProjectName(this.value, true); }); projInpEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); this.blur(); } }); }
