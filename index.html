@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>★ PROект/PROмебель ★ — 3D Просмотр</title>
+<title>3D Просмотр модели — ★ PROект/PROмебель ★</title>
 <style>
   :root { --ico-bg: #ffffff; }
   body.dark { --ico-bg: #1e2533; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; background: #eef1f5; color: #1e2430; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; background: #eef1f5; color: #1e2430; user-select: none; touch-action: none; }
   body.dark { background: #141820; color: #e6ebf2; }
   body.drawing { background: #ffffff; color: #1e2430; }
   body.drawing-dark { background: #0f172a; color: #e6ebf2; }
@@ -16,25 +16,10 @@
   #annot-canvas { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
   #annot-canvas.editing { pointer-events: auto; cursor: crosshair; touch-action: none; }
   #annot-text-inp { position: fixed; display: none; z-index: 45; min-width: 140px; padding: 5px 9px; border: 2px solid #2563eb; border-radius: 7px; background: rgba(255,255,255,0.96); color: #0f172a; font-size: 14px; font-weight: 700; font-family: inherit; box-shadow: 0 6px 20px rgba(0,0,0,0.18); outline: none; }
-
-  /* Экран загрузки и стартовый экран GitHub Pages */
-  .loader-bg { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 16px; background: #eef1f5; }
-  .loader-bg.hidden { display: none; }
-  .loader-card { width: 100%; max-width: 440px; background: #ffffff; color: #1e2430; border-radius: 16px; padding: 24px; box-shadow: 0 18px 50px rgba(15,23,42,0.14); border: 1px solid rgba(15,23,42,0.08); text-align: center; }
-  .loader-brand { font-size: 13px; font-weight: 800; color: #1d4ed8; letter-spacing: 0.03em; margin-bottom: 10px; }
-  .loader-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-  .loader-msg { font-size: 13px; color: #64748b; line-height: 1.45; }
-  .loader-msg.err-txt { color: #dc2626; font-weight: 600; }
-  .spinner { width: 38px; height: 38px; margin: 16px auto 12px; border: 4px solid #e2e8f0; border-top-color: #f5b449; border-radius: 50%; animation: spin 0.85s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loader-form { display: none; flex-direction: column; gap: 8px; margin-top: 16px; text-align: left; }
-  .loader-form.show { display: flex; }
-  .loader-row { display: flex; gap: 8px; }
-
   .topbar { position: fixed; top: 12px; left: 12px; right: 68px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; z-index: 22; }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.07); pointer-events: auto; }
   body.dark .group { background: rgba(26,31,42,0.92); border-color: rgba(255,255,255,0.08); box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
-  .brand { font-weight: 800; font-size: 12px; color: #1d4ed8; letter-spacing: 0.02em; padding: 0 4px; white-space: nowrap; }
+  .brand { font-weight: 800; font-size: 12px; color: #1d4ed8; letter-spacing: 0.02em; padding: 0 4px 0 4px; white-space: nowrap; }
   body.dark .brand { color: #60a5fa; }
   .title { font-weight: 700; font-size: 13px; padding: 0 6px; white-space: nowrap; }
   .dims { font-size: 12px; color: #5b6577; padding-right: 4px; white-space: nowrap; }
@@ -48,14 +33,12 @@
   body.dark .proj-inp { color: #f1f5f9; }
   body.dark .proj-inp:hover { border-color: #475569; background: rgba(30,41,59,0.85); }
   body.dark .proj-inp:focus { border-color: #60a5fa; background: #1e293b; }
-
   .fab-toggle { position: fixed; width: 46px; height: 46px; padding: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.95); color: #1e293b; border: 1.5px solid rgba(15,23,42,0.14); box-shadow: 0 6px 20px rgba(0,0,0,0.12); backdrop-filter: blur(8px); cursor: pointer; z-index: 26; transition: transform 0.15s, border-color 0.15s, background 0.15s, box-shadow 0.15s; }
   .fab-toggle:hover { border-color: #d48c24; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(212,140,36,0.24); }
   body.dark .fab-toggle { background: rgba(30,37,51,0.95); color: #e2e8f0; border-color: rgba(255,255,255,0.14); --ico-bg: #1e2533; }
   #btn-toggle-left { top: 64px; left: 12px; }
   #btn-toggle-right { top: 12px; right: 12px; }
-
-  .left-panel { position: fixed; top: 118px; left: 12px; width: 300px; max-height: calc(100vh - 158px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 18; font-size: 12px; transition: transform 0.22s ease, opacity 0.18s ease; }
+  .left-panel { position: fixed; top: 118px; left: 12px; width: 300px; max-height: calc(100vh - 158px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 18; font-size: 12px; transition: transform 0.22s ease, opacity 0.18s ease; touch-action: pan-y; }
   body.dark .left-panel { background: rgba(26,31,42,0.94); border-color: rgba(255,255,255,0.08); }
   .left-panel.collapsed { transform: translateX(-330px); opacity: 0; pointer-events: none; }
   .panel-hdr { font-size: 12px; font-weight: 800; color: #1d4ed8; letter-spacing: 0.02em; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.07); display: flex; align-items: center; justify-content: space-between; }
@@ -68,7 +51,6 @@
   .btn-ico { flex-shrink: 0; display: inline-block; }
   #btn-drawing, #btn-drawing-dark { font-size: 11px; padding: 6px 4px; }
   #btn-dims, #btn-auto-dims { font-size: 10.5px; padding: 5px 4px; gap: 3px; }
-
   .bg-box { margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(15,23,42,0.04); border: 1px solid rgba(15,23,42,0.1); display: none; flex-direction: column; gap: 8px; }
   .bg-box.show { display: flex; }
   body.dark .bg-box { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
@@ -78,7 +60,6 @@
   .bg-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.28); vertical-align: -1px; margin-right: 6px; }
   .mat-box { display: none; flex-direction: column; margin-top: 2px; }
   .mat-box.show { display: flex; }
-
   button, select { border: 1px solid #d5dbe5; background: #fff; color: #242b38; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; cursor: pointer; transition: 0.15s; white-space: nowrap; font-family: inherit; }
   body.dark button, body.dark select { background: #242b3a; color: #e2e8f0; border-color: #384152; }
   button:hover, select:hover { border-color: #3b82f6; color: #2563eb; }
@@ -89,10 +70,6 @@
   button.btn-save { background: linear-gradient(180deg, rgba(255,215,138,0.52) 0%, rgba(245,180,73,0.52) 100%); border-color: rgba(212,140,36,0.55); color: #1e2430; }
   body.dark button.btn-save { background: linear-gradient(180deg, rgba(255,215,138,0.65) 0%, rgba(245,180,73,0.65) 100%); border-color: rgba(212,140,36,0.7); color: #1e2430; }
   button.btn-save:hover, body.dark button.btn-save:hover { background: linear-gradient(180deg, #ffd78a 0%, #f5b449 100%); border-color: #d48c24; color: #0f172a; }
-  button.btn-export, body.dark button.btn-export { background: rgb(153, 211, 154); border-color: rgb(118, 184, 120); color: #1e2430; }
-  button.btn-export:hover, body.dark button.btn-export:hover { background: rgb(132, 199, 133); border-color: rgb(92, 162, 94); color: #0f172a; }
-  button.btn-share, body.dark button.btn-share { background: #ea580c; border-color: #ea580c; color: #fff; }
-  button.btn-share:hover, body.dark button.btn-share:hover { background: #c2410c; border-color: #c2410c; color: #fff; }
   button.btn-shot, body.dark button.btn-shot { background: #0284c7; border-color: #0284c7; color: #fff; }
   button.btn-shot:hover, body.dark button.btn-shot:hover { background: #0369a1; border-color: #0369a1; color: #fff; }
   button.btn-explode, body.dark button.btn-explode { background: #d97706; border-color: #d97706; color: #fff; }
@@ -103,13 +80,11 @@
   body.dark button.btn-isolate { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
   body.dark button.btn-isolate:hover { background: #2563eb; color: #fff; }
   button.mini-btn { padding: 4px 8px; font-size: 11px; }
-
   .slider-wrap { display: none; align-items: center; gap: 6px; padding: 4px 6px; font-size: 11px; border-radius: 7px; background: rgba(37,99,235,0.07); }
   .slider-wrap.show { display: flex; }
   .slider-wrap input[type="range"] { flex: 1; width: auto; }
   input[type="range"] { width: 78px; accent-color: #2563eb; cursor: pointer; }
-
-  .sidebar { position: fixed; top: 66px; right: 12px; width: 310px; max-height: calc(100vh - 78px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 18; font-size: 12px; transition: transform 0.22s ease, opacity 0.18s ease; }
+  .sidebar { position: fixed; top: 66px; right: 12px; width: 310px; max-height: calc(100vh - 78px); overflow-y: auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.08); z-index: 18; font-size: 12px; transition: transform 0.22s ease, opacity 0.18s ease; touch-action: pan-y; }
   body.dark .sidebar { background: rgba(26,31,42,0.94); border-color: rgba(255,255,255,0.08); }
   .sidebar.collapsed { transform: translateX(340px); opacity: 0; pointer-events: none; }
   .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin: 11px 0 6px; }
@@ -172,83 +147,54 @@
   .sq { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
   .hint { position: fixed; bottom: 10px; left: 12px; font-size: 11px; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.86); color: #525d70; pointer-events: none; z-index: 16; }
   body.dark .hint { background: rgba(26,31,42,0.86); color: #94a3b8; }
-  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 50; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 60; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .text-inp { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; font-family: inherit; background: #f8fafc; color: #1e2430; }
-  body.dark .text-inp { background: #141820; color: #e2e8f0; border-color: #384152; }
-  .err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #fff; color: #b91c1c; padding: 24px; text-align: center; z-index: 99; }
-
- /* Эффекты мышки: Конфирмат и Отвёртка */
-  body.fx-confirmat, body.fx-confirmat * { cursor: none !important; }
-  .cf-cursor { position: fixed; top: 0; left: 0; width: 44px; height: 44px; pointer-events: none; z-index: 9999; display: none; will-change: transform; filter: drop-shadow(0 2px 3px rgba(15,23,42,0.38)); }
-  body.fx-confirmat .cf-cursor.visible { display: block; }
-  .cf-cursor svg { position: absolute; top: -3px; left: -3px; width: 44px; height: 44px; overflow: visible; }
+  .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #eef1f5; color: #1e2430; padding: 24px; text-align: center; z-index: 99; gap: 12px; }
+  .overlay.hide { display: none; }
+  .spinner { width: 38px; height: 38px; border: 4px solid #cbd5e1; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay h2 { font-size: 17px; font-weight: 700; }
+  .overlay p { font-size: 13px; color: #5b6577; max-width: 420px; line-height: 1.5; }
+  /* Эффекты мышки: лёгкий SVG-курсор (без тени и без *) */
+  html.fx-cur, html.fx-cur body, html.fx-cur canvas, html.fx-cur button, html.fx-cur select, html.fx-cur input, html.fx-cur label { cursor: none !important; }
+  html.fx-cur body.ad-picking #canvas-wrap canvas, html.fx-cur #annot-canvas.editing { cursor: crosshair !important; }
+  .cf-cursor { position: fixed; top: 0; left: 0; width: 42px; height: 42px; pointer-events: none; z-index: 2147483647; visibility: hidden; opacity: 0; will-change: transform; contain: layout style; }
+  html.fx-cur .cf-cursor.visible { visibility: visible; opacity: 1; }
+  .cf-cursor svg { position: absolute; top: 0; left: 0; width: 42px; height: 42px; overflow: visible; }
   .cf-cursor .fx-svg { display: none; }
-  .cf-cursor[data-fx="confirmat"] .fx-svg-confirmat { display: block; }
-  .cf-cursor[data-fx="screwdriver"] .fx-svg-screwdriver { display: block; }
-  .cf-body { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
-  .cf-cursor.screwing .cf-body { transform: translate(-3.5px, -3.5px) scale(0.95); }
-  .cf-cursor.screwing .cf-threads { animation: cfThreadSpin 0.24s linear infinite; }
-  .cf-cursor.screwing .cf-head-shine { animation: cfHeadSpin 0.24s linear infinite; }
-  .cf-cursor.screwing .sd-spin { animation: sdAxisSpin 0.48s linear infinite; }
+  .cf-cursor[data-fx="confirmat"] .fx-svg-confirmat { display: block; width: 35px; height: 35px; }
+  .cf-cursor[data-fx="screwdriver"] .fx-svg-screwdriver { display: block; width: 42px; height: 42px; }
+  .cf-body { transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1); }
+  .cf-cursor.screwing .cf-body { transform: translate(-3px, -3px) scale(0.94); }
+  .cf-cursor.screwing .cf-threads { animation: cfThreadSpin 0.14s linear infinite; }
+  .cf-cursor.screwing .cf-head-shine { animation: cfHeadSpin 0.14s linear infinite; }
+  .cf-cursor.screwing .sd-spin { animation: sdAxisSpin 0.26s linear infinite; }
   @keyframes cfThreadSpin { from { transform: translateX(0px); } to { transform: translateX(4px); } }
-  @keyframes cfHeadSpin { 0% { transform: translateY(3.8px); opacity: 0.9; } 50% { transform: translateY(0px); opacity: 1; } 100% { transform: translateY(-3.8px); opacity: 0.25; } }
+  @keyframes cfHeadSpin { 0% { transform: translateY(3.4px); opacity: 0.9; } 50% { transform: translateY(0px); opacity: 1; } 100% { transform: translateY(-3.4px); opacity: 0.25; } }
   @keyframes sdAxisSpin { from { transform: translateY(0px); } to { transform: translateY(4px); } }
   @media (max-width: 720px) {
     .topbar { top: 8px; left: 8px; right: 8px; justify-content: center; gap: 0; }
-    .topbar .group:first-child {
-      position: fixed;
-      bottom: 8px;
-      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      left: 54px;
-      right: 54px;
-      min-height: 40px;
-      padding: 4px 8px;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 1px;
-      border-radius: 10px;
-      text-align: center;
-    }
+    .topbar .group:first-child { position: fixed; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 54px; right: 54px; min-height: 40px; padding: 4px 8px; flex-direction: column; justify-content: center; align-items: center; gap: 1px; border-radius: 10px; text-align: center; }
     .topbar .group:first-child .brand { font-size: 9.5px; padding: 0; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .topbar .group:first-child .title { font-size: 9.5px; font-weight: 600; padding: 0; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .topbar .group:first-child .dims { display: none; }
-
     .topbar .group:last-child { padding: 3px 9px; gap: 4px; border-radius: 8px; max-width: calc(100vw - 16px); }
     .proj-lbl { font-size: 10px; padding-left: 0; }
     .proj-inp { font-size: 11px; padding: 2px 5px; min-width: 80px; max-width: calc(100vw - 95px); text-overflow: ellipsis; }
-
     .fab-toggle { width: 40px; height: 40px; border-radius: 10px; }
     .fab-toggle svg { width: 22px; height: 22px; }
     #btn-toggle-left { top: auto; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 8px; }
     #btn-toggle-right { top: auto; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); right: 8px; }
-
-    .left-panel, .sidebar {
-      top: auto;
-      bottom: 56px;
-      bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-      left: 8px;
-      right: 8px;
-      width: auto;
-      max-height: 36vh;
-      padding: 9px 10px;
-      border-radius: 11px;
-      font-size: 11px;
-      -webkit-overflow-scrolling: touch;
-    }
+    .left-panel, .sidebar { top: auto; bottom: 56px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); left: 8px; right: 8px; width: auto; max-height: 36vh; padding: 9px 10px; border-radius: 11px; font-size: 11px; -webkit-overflow-scrolling: touch; }
     .left-panel.collapsed, .sidebar.collapsed { transform: translateY(120%); opacity: 0; pointer-events: none; }
-
     .panel-hdr { font-size: 11px; margin-bottom: 5px; padding-bottom: 4px; }
     .sec-title { font-size: 9.5px; margin: 7px 0 4px; }
     .lp-grid, .lp-grid-3, .lp-stack { gap: 4px; }
-    .left-panel button, .left-panel select, .sidebar button, .sidebar select,
-    .lp-grid button, .lp-grid-3 button, .lp-stack button { font-size: 10.5px; padding: 4px 6px; border-radius: 6px; }
+    .left-panel button, .left-panel select, .sidebar button, .sidebar select, .lp-grid button, .lp-grid-3 button, .lp-stack button { font-size: 10.5px; padding: 4px 6px; border-radius: 6px; }
     .left-panel button.mini-btn, .sidebar button.mini-btn { font-size: 10px; padding: 3px 6px; }
     #btn-drawing, #btn-drawing-dark { font-size: 10px; padding: 4px 3px; }
     #btn-dims, #btn-auto-dims { font-size: 9.5px; padding: 4px 3px; gap: 3px; }
     .btn-ico { width: 13px; height: 13px; }
-
     .ctrl-box { gap: 5px; }
     .ctrl-row { font-size: 10px; gap: 6px; }
     .ctrl-row > span:first-child { min-width: 72px; }
@@ -258,151 +204,91 @@
     .annot-bar { bottom: 58px; padding: 6px 8px; gap: 4px; }
     .ad-pick-banner { top: 44px; font-size: 11px; padding: 5px 8px 5px 10px; }
     .toast { bottom: 60px; font-size: 11px; }
-    .hint { display: none; }
+    .hint { display: none !important; }
     #mouse-fx-sec, #mouse-fx-box { display: none; }
   }
 </style>
 </head>
 <body>
-<div id="loader-bg" class="loader-bg">
-  <div class="loader-card">
-    <div class="loader-brand">★ PROект/PROмебель ★</div>
-    <div id="loader-title" class="loader-title">Загрузка 3D-модели</div>
-    <div id="loader-spinner" class="spinner"></div>
-    <div id="loader-msg" class="loader-msg">Получаем данные проекта...</div>
-    <div id="loader-form" class="loader-form">
-      <input type="text" id="manual-id-inp" class="text-inp" placeholder="Вставьте ссылку или ID модели (Gist ID)...">
-      <div class="loader-row">
-        <button id="btn-open-id" class="active" style="flex:1;">Открыть модель</button>
-        <button id="btn-open-file" title="Открыть локальный JSON-файл модели">Файл JSON</button>
-      </div>
-      <input type="file" id="manual-file-inp" accept=".json,application/json" style="display:none;">
-    </div>
-  </div>
-</div>
-
 <div id="canvas-wrap"></div>
 <canvas id="annot-canvas"></canvas>
 <input type="text" id="annot-text-inp" placeholder="Введите текст и Enter...">
 <div id="toast" class="toast"></div>
 <div id="cf-cursor" class="cf-cursor" data-fx="confirmat" aria-hidden="true">
-  <svg class="fx-svg fx-svg-confirmat" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg class="fx-svg fx-svg-confirmat" width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="cf-metal" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#f8fafc"/>
-        <stop offset="42%" stop-color="#cbd5e1"/>
-        <stop offset="100%" stop-color="#64748b"/>
-      </linearGradient>
-      <linearGradient id="cf-thread" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="48%" stop-color="#e2e8f0"/>
-        <stop offset="100%" stop-color="#475569"/>
-      </linearGradient>
-      <linearGradient id="cf-head" x1="0" y1="-7" x2="0" y2="7" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#fff4d6"/>
-        <stop offset="40%" stop-color="#f5c66c"/>
-        <stop offset="100%" stop-color="#9a6716"/>
-      </linearGradient>
+      <linearGradient id="cf-metal" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f8fafc"/><stop offset="42%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+      <linearGradient id="cf-thread" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+      <linearGradient id="cf-head" x1="0" y1="-7" x2="0" y2="7" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff4d6"/><stop offset="40%" stop-color="#f5c66c"/><stop offset="100%" stop-color="#9a6716"/></linearGradient>
       <clipPath id="cf-thread-clip"><rect x="4.2" y="-6" width="18.3" height="12"/></clipPath>
       <clipPath id="cf-head-clip"><polygon points="28.3,-3.2 33.1,-6.2 34.4,-6.2 34.4,6.2 33.1,6.2 28.3,3.2"/></clipPath>
     </defs>
     <g class="cf-body">
-      <g transform="translate(3,3) rotate(45)">
+      <g transform="translate(2.5,2.5) rotate(45)">
         <path d="M0,-1.2 L4.4,-2.3 L4.4,2.3 L0,1.2 Z" fill="url(#cf-metal)" stroke="#1e293b" stroke-width="0.95" stroke-linejoin="round"/>
         <rect x="4" y="-2.1" width="19.2" height="4.2" fill="url(#cf-metal)" stroke="#1e293b" stroke-width="0.85"/>
-        <g clip-path="url(#cf-thread-clip)">
-          <g class="cf-threads">
-            <polygon points="-0.8,4.4 0.7,4.4 1.7,-4.4 0.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="3.2,4.4 4.7,4.4 5.7,-4.4 4.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="7.2,4.4 8.7,4.4 9.7,-4.4 8.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="11.2,4.4 12.7,4.4 13.7,-4.4 12.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="15.2,4.4 16.7,4.4 17.7,-4.4 16.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="19.2,4.4 20.7,4.4 21.7,-4.4 20.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-            <polygon points="23.2,4.4 24.7,4.4 25.7,-4.4 24.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
-          </g>
-        </g>
+        <g clip-path="url(#cf-thread-clip)"><g class="cf-threads">
+          <polygon points="-0.8,4.4 0.7,4.4 1.7,-4.4 0.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="3.2,4.4 4.7,4.4 5.7,-4.4 4.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="7.2,4.4 8.7,4.4 9.7,-4.4 8.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="11.2,4.4 12.7,4.4 13.7,-4.4 12.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="15.2,4.4 16.7,4.4 17.7,-4.4 16.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="19.2,4.4 20.7,4.4 21.7,-4.4 20.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+          <polygon points="23.2,4.4 24.7,4.4 25.7,-4.4 24.2,-4.4" fill="url(#cf-thread)" stroke="#1e293b" stroke-width="0.8" stroke-linejoin="round"/>
+        </g></g>
         <rect x="22.4" y="-3.2" width="6.1" height="6.4" rx="0.5" fill="url(#cf-metal)" stroke="#1e293b" stroke-width="0.95"/>
         <polygon points="28.3,-3.2 33.1,-6.2 34.4,-6.2 34.4,6.2 33.1,6.2 28.3,3.2" fill="url(#cf-head)" stroke="#1e293b" stroke-width="1" stroke-linejoin="round"/>
-        <g clip-path="url(#cf-head-clip)">
-          <line class="cf-head-shine" x1="28.5" y1="0" x2="34.2" y2="0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-        </g>
+        <g clip-path="url(#cf-head-clip)"><line class="cf-head-shine" x1="28.5" y1="0" x2="34.2" y2="0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/></g>
         <line x1="33.1" y1="-5.6" x2="33.1" y2="5.6" stroke="#78350f" stroke-width="0.85" opacity="0.7"/>
       </g>
     </g>
   </svg>
-  <svg class="fx-svg fx-svg-screwdriver" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg class="fx-svg fx-svg-screwdriver" width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="sd-shaft" x1="0" y1="-2.2" x2="0" y2="2.2" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="40%" stop-color="#cbd5e1"/>
-        <stop offset="100%" stop-color="#64748b"/>
-      </linearGradient>
-      <linearGradient id="sd-cyl-shade" x1="0" y1="-6.2" x2="0" y2="6.2" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
-        <stop offset="32%" stop-color="#ffffff" stop-opacity="0.06"/>
-        <stop offset="70%" stop-color="#000000" stop-opacity="0.08"/>
-        <stop offset="100%" stop-color="#000000" stop-opacity="0.46"/>
-      </linearGradient>
-      <clipPath id="sd-shaft-clip">
-        <path d="M0,-0.8 L3.8,-1.7 L16.2,-1.7 L16.2,1.7 L3.8,1.7 L0,0.8 Z"/>
-      </clipPath>
-      <clipPath id="sd-collar-clip">
-        <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z"/>
-      </clipPath>
-      <clipPath id="sd-handle-clip">
-        <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z"/>
-      </clipPath>
+      <linearGradient id="sd-shaft" x1="0" y1="-2.2" x2="0" y2="2.2" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+      <linearGradient id="sd-cyl-shade" x1="0" y1="-6.2" x2="0" y2="6.2" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/><stop offset="32%" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="70%" stop-color="#000000" stop-opacity="0.08"/><stop offset="100%" stop-color="#000000" stop-opacity="0.46"/></linearGradient>
+      <clipPath id="sd-shaft-clip"><path d="M0,-0.8 L3.8,-1.7 L16.2,-1.7 L16.2,1.7 L3.8,1.7 L0,0.8 Z"/></clipPath>
+      <clipPath id="sd-collar-clip"><path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z"/></clipPath>
+      <clipPath id="sd-handle-clip"><path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z"/></clipPath>
     </defs>
     <g class="cf-body">
-      <g transform="translate(3,3) rotate(45)">
-        <!-- Жало и крестовой наконечник -->
+      <g transform="translate(2.5,2.5) rotate(45)">
         <path d="M0,-0.8 L3.8,-1.7 L16.4,-1.7 L16.4,1.7 L3.8,1.7 L0,0.8 Z" fill="url(#sd-shaft)" stroke="#1e293b" stroke-width="0.9" stroke-linejoin="round"/>
-        <g clip-path="url(#sd-shaft-clip)">
-          <g class="sd-spin">
-            <line x1="0.4" y1="-8" x2="16" y2="-8" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
-            <line x1="0.4" y1="-6" x2="5.4" y2="-6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
-            <line x1="0.4" y1="-4" x2="16" y2="-4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
-            <line x1="0.4" y1="-2" x2="5.4" y2="-2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
-            <line x1="0.4" y1="0" x2="16" y2="0" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
-            <line x1="0.4" y1="2" x2="5.4" y2="2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
-            <line x1="0.4" y1="4" x2="16" y2="4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
-            <line x1="0.4" y1="6" x2="5.4" y2="6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
-          </g>
-        </g>
+        <g clip-path="url(#sd-shaft-clip)"><g class="sd-spin">
+          <line x1="0.4" y1="-8" x2="16" y2="-8" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+          <line x1="0.4" y1="-6" x2="5.4" y2="-6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+          <line x1="0.4" y1="-4" x2="16" y2="-4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+          <line x1="0.4" y1="-2" x2="5.4" y2="-2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+          <line x1="0.4" y1="0" x2="16" y2="0" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+          <line x1="0.4" y1="2" x2="5.4" y2="2" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+          <line x1="0.4" y1="4" x2="16" y2="4" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>
+          <line x1="0.4" y1="6" x2="5.4" y2="6" stroke="#334155" stroke-width="0.9" opacity="0.65"/>
+        </g></g>
         <path d="M0.4,0 L4.3,-1.05 L4.8,0 L4.3,1.05 Z" fill="#334155" opacity="0.52"/>
-        <!-- Передний упор (чёрно-жёлтое кольцо) -->
         <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z" fill="#181c22"/>
-        <g clip-path="url(#sd-collar-clip)">
-          <g class="sd-spin">
-            <rect x="16.8" y="-13.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="-9.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="-5.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="-1.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="2.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="6.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-            <rect x="16.8" y="10.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
-          </g>
-          <rect x="15.5" y="-6" width="6.5" height="12" fill="url(#sd-cyl-shade)"/>
-        </g>
+        <g clip-path="url(#sd-collar-clip)"><g class="sd-spin">
+          <rect x="16.8" y="-13.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="-9.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="-5.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="-1.15" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="2.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="6.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+          <rect x="16.8" y="10.85" width="3.7" height="2.3" rx="0.85" fill="#f5c226"/>
+        </g><rect x="15.5" y="-6" width="6.5" height="12" fill="url(#sd-cyl-shade)"/></g>
         <path d="M16.1,-2.9 C16.5,-4.4 17.6,-4.9 19.0,-4.9 C20.2,-4.9 20.9,-4.1 21.1,-3.1 L21.1,3.1 C20.9,4.1 20.2,4.9 19.0,4.9 C17.6,4.9 16.5,4.4 16.1,2.9 Z" fill="none" stroke="#0f172a" stroke-width="0.95"/>
-        <!-- Чёрная ребристая шейка -->
         <rect x="20.8" y="-3.5" width="3.1" height="7.0" fill="#181c22" stroke="#0f172a" stroke-width="0.85"/>
         <line x1="21.9" y1="-3.2" x2="21.9" y2="3.2" stroke="#475569" stroke-width="0.7" opacity="0.65"/>
         <line x1="22.9" y1="-3.2" x2="22.9" y2="3.2" stroke="#475569" stroke-width="0.7" opacity="0.65"/>
-        <!-- Основная жёлто-чёрная ребристая рукоятка -->
         <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z" fill="#181c22"/>
-        <g clip-path="url(#sd-handle-clip)">
-          <g class="sd-spin">
-            <rect x="24.6" y="-13.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="-9.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="-5.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="-1.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="2.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="6.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-            <rect x="24.6" y="10.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
-          </g>
-          <rect x="23" y="-7" width="15.5" height="14" fill="url(#sd-cyl-shade)"/>
-        </g>
+        <g clip-path="url(#sd-handle-clip)"><g class="sd-spin">
+          <rect x="24.6" y="-13.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="-9.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="-5.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="-1.2" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="2.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="6.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+          <rect x="24.6" y="10.8" width="12.0" height="2.4" rx="1.1" fill="#f5c226"/>
+        </g><rect x="23" y="-7" width="15.5" height="14" fill="url(#sd-cyl-shade)"/></g>
         <path d="M23.5,-3.6 C24.1,-5.4 25.3,-6.0 27.0,-6.0 L34.8,-6.0 C36.5,-6.0 37.4,-4.9 37.4,-3.2 L37.4,3.2 C37.4,4.9 36.5,6.0 34.8,6.0 L27.0,6.0 C25.3,6.0 24.1,5.4 23.5,3.6 Z" fill="none" stroke="#0f172a" stroke-width="0.95"/>
       </g>
     </g>
@@ -412,7 +298,6 @@
   <span id="ad-pick-msg">Кликните по первой точке на элементе для простановки размера</span>
   <button id="btn-ad-pick-done" class="ad-pick-done">✓ Готово</button>
 </div>
-<div id="err-box" class="err"><div><h2>Не удалось загрузить библиотеку Three.js</h2><p style="margin-top:8px;color:#444;">Для открытия 3D-просмотра требуется подключение к интернету (CDN Three.js).</p></div></div>
 
 <div class="annot-bar" id="annot-bar">
   <button class="active" data-tool="arrow" title="Нарисовать стрелку">↗ Стрелка</button>
@@ -434,19 +319,25 @@
   <button id="btn-annot-done" class="active" title="Завершить разметку и вернуть вращение 3D">Готово</button>
 </div>
 
-<div class="topbar" id="topbar">
+<div id="loader-overlay" class="overlay">
+  <div id="loader-spin" class="spinner"></div>
+  <h2 id="loader-title">Загрузка 3D-модели...</h2>
+  <p id="loader-msg">Получаем данные проекта и подготавливаем сцену</p>
+</div>
+
+<div class="topbar" id="topbar" style="display:none;">
   <div class="group">
     <span class="brand">★ PROект/PROмебель ★</span>
     <span class="title" id="mdl-title"></span>
     <span class="dims" id="mdl-dims"></span>
   </div>
-  <div class="group">
+  <div class="group" id="proj-group">
     <span class="proj-lbl">Проект:</span>
     <input type="text" id="proj-name-inp" class="proj-inp" placeholder="Введите название проекта...">
   </div>
 </div>
 
-<button id="btn-toggle-left" class="fab-toggle" title="Панель управления 1 (действия, выбранная деталь, слои, ракурсы, сохранение)">
+<button id="btn-toggle-left" class="fab-toggle" style="display:none;" title="Панель управления 1 (действия, выбранная деталь, слои, ракурсы)">
   <svg viewBox="0 0 40 40" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="4" y="4" width="32" height="22" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
     <rect x="9" y="8" width="11" height="11" rx="2.5" fill="#f6b952" stroke="#334155" stroke-width="1.8"/>
@@ -455,7 +346,7 @@
   </svg>
 </button>
 
-<button id="btn-toggle-right" class="fab-toggle" title="Панель управления 2 (фон, пол, свет, материалы)">
+<button id="btn-toggle-right" class="fab-toggle" style="display:none;" title="Панель управления 2 (фон, пол, свет, материалы)">
   <svg viewBox="0 0 40 40" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M16 14.2a9.8 9.8 0 0 0-3.2.5l-1.5-2.1-3.1 1.8.8 2.5a9.8 9.8 0 0 0-2 2.1l-2.6-.5-1.1 3.4 2.2 1.4a9.8 9.8 0 0 0 0 2.8l-2.2 1.4 1.1 3.4 2.6-.5a9.8 9.8 0 0 0 2 2.1l-.8 2.5 3.1 1.8 1.5-2.1a9.8 9.8 0 0 0 3.2.5" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="15" cy="24.6" r="4" stroke="currentColor" stroke-width="2.3"/>
@@ -467,7 +358,7 @@
   </svg>
 </button>
 
-<div class="left-panel collapsed" id="left-panel">
+<div class="left-panel collapsed" id="left-panel" style="display:none;">
   <div class="panel-hdr"><span>Панель управления</span></div>
   <div class="sec-title" style="margin-top:4px;">Фасады и режимы</div>
   <div class="lp-grid">
@@ -561,7 +452,7 @@
   </div>
   <div style="margin-top:8px;display:flex;gap:6px;">
     <button id="btn-show-all" style="flex:1;">Показать скрытые (<span id="hidden-cnt">0</span>)</button>
-    <button id="btn-reset-saved" title="Сбросить сохранённые в браузере правки">Сброс</button>
+    <button id="btn-reset-view" title="Вернуть исходный вид проекта">Исходный</button>
   </div>
   <div class="sec-title">Элементы и размеры</div>
   <div class="lp-grid">
@@ -586,15 +477,9 @@
     <button id="btn-annot" title="Редактор разметки (стрелки, круги, квадраты, текст)"><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="5.2,15.2 14.2,6.2 17.8,9.8 8.8,18.8" fill="#f5b449"/><polygon points="6.4,16.4 15.4,7.4 16.6,8.6 7.6,17.6" fill="#ffd78a"/><polygon points="14.2,6.2 16,4.4 19.6,8 17.8,9.8" fill="#e2e8f0"/><path d="M16 4.4l1.3-1.3c.7-.7 1.8-.7 2.5 0l1.1 1.1c.7.7.7 1.8 0 2.5L19.6 8 16 4.4z" fill="#ef4444"/><polygon points="5.2,15.2 8.8,18.8 3.5,20.5" fill="#fde68a"/><polygon points="3.5,20.5 5.4,19.9 4.1,18.6" fill="#0f172a"/></svg><span>Разметка</span></button>
     <button id="btn-shot" class="btn-shot" title="Сохранить PNG-скриншот текущего вида (с разметкой)"><svg class="btn-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="16.5" height="13.5" rx="1.2" fill="#fef3c7" fill-opacity="0.32" stroke="#ffd78a" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M8.5 11.8c0-.9.7-1.6 1.6-1.6h1.3l1.1-1.6h3.2l1.1 1.6h3.1c.9 0 1.6.7 1.6 1.6v7.1c0 .9-.7 1.6-1.6 1.6H10.1c-.9 0-1.6-.7-1.6-1.6v-7.1z" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15" cy="15.3" r="2.9" fill="#bae6fd" stroke="#475569" stroke-width="1.3"/><rect x="18.6" y="11.6" width="1.6" height="1" rx="0.3" fill="#ffd78a"/></svg><span>Скрин</span></button>
   </div>
-  <div class="sec-title">Сохранение и отправка</div>
-  <div class="lp-stack">
-    <button id="btn-save-local" class="btn-save" title="Сохранить все изменения в этом браузере">Сохранить</button>
-    <button id="btn-export-html" class="btn-export" title="Скачать автономный HTML-файл со всеми внесёнными изменениями">Сохранить HTML</button>
-    <button id="btn-copy-page-link" class="btn-share" title="Скопировать ссылку на эту 3D-модель">Копировать ссылку</button>
-  </div>
 </div>
 
-<div class="sidebar collapsed" id="sidebar">
+<div class="sidebar collapsed" id="sidebar" style="display:none;">
   <div class="sec-title">Фон</div>
   <div class="ctrl-box">
     <button id="btn-bg-panel" style="width:100%;" title="Настроить цвет фона сцены"><span id="bg-swatch" class="bg-swatch" style="background:#eef1f5;"></span>Фон</button>
@@ -673,7 +558,7 @@
   </div>
   <div class="sec-title" id="mouse-fx-sec">Эффекты мышки</div>
   <div class="ctrl-box" id="mouse-fx-box">
- <select id="mouse-fx-select" title="Выбрать эффект указателя мыши">
+    <select id="mouse-fx-select" title="Выбрать эффект указателя мыши">
       <option value="none">Стандарт (выкл)</option>
       <option value="confirmat">Конфирмат</option>
       <option value="screwdriver">Отвёртка</option>
@@ -688,24 +573,70 @@
   <div class="legend-row"><span class="sq" style="background:#0ea5e9;border:1px solid #0369a1;"></span><span>Пазы и четверти корпуса</span></div>
 </div>
 
-<div class="hint" id="hint-bar">ЛКМ — вращение · ПКМ — перемещение · Колесо — зум · 2× клик по фасаду / купе / ящику — открыть</div>
+<div class="hint" id="hint-bar" style="display:none;">ЛКМ — вращение · ПКМ — перемещение · Колесо — зум · 2× клик по фасаду / купе / ящику — открыть</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script id="model-data" type="application/json"></script>
 <script>
 (function () {
-  function startViewer(MODEL_DATA, gistId) {
-    if (typeof THREE === "undefined") {
-      document.getElementById("err-box").style.display = "flex";
-      return;
+  var overlay = document.getElementById("loader-overlay");
+  var loaderSpin = document.getElementById("loader-spin");
+  var loaderTitle = document.getElementById("loader-title");
+  var loaderMsg = document.getElementById("loader-msg");
+
+  function showLoadError(title, msg) {
+    loaderSpin.style.display = "none";
+    loaderTitle.textContent = title;
+    loaderMsg.textContent = msg;
+  }
+
+  if (typeof THREE === "undefined") {
+    showLoadError("Не удалось загрузить библиотеку Three.js", "Проверьте подключение к интернету и обновите страницу.");
+    return;
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var gistId = (params.get("id") || "").trim();
+  if (!gistId) {
+    showLoadError("3D Просмотрщик ★ PROект/PROмебель ★", "Откройте готовую ссылку на проект (с параметром ?id=...), созданную через кнопку «Поделиться ссылкой».");
+    return;
+  }
+
+  fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), {
+    headers: { "Accept": "application/vnd.github+json" }
+  }).then(function (resp) {
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }).then(function (gist) {
+    if (!gist || !gist.files) throw new Error("Пустой Gist");
+    var fileObj = gist.files["model.json"];
+    if (!fileObj) {
+      var keys = Object.keys(gist.files);
+      if (keys.length > 0) fileObj = gist.files[keys[0]];
     }
+    if (!fileObj) throw new Error("Файл model.json не найден");
+    if (fileObj.truncated && fileObj.raw_url) {
+      return fetch(fileObj.raw_url).then(function (r2) {
+        if (!r2.ok) throw new Error("Ошибка загрузки raw_url");
+        return r2.json();
+      });
+    }
+    return JSON.parse(fileObj.content);
+  }).then(function (modelData) {
+    overlay.classList.add("hide");
+    document.getElementById("topbar").style.display = "flex";
+    document.getElementById("btn-toggle-left").style.display = "flex";
+    document.getElementById("btn-toggle-right").style.display = "flex";
+    document.getElementById("left-panel").style.display = "block";
+    document.getElementById("sidebar").style.display = "block";
+    document.getElementById("hint-bar").style.display = "block";
+    initViewer(modelData);
+  }).catch(function (err) {
+    showLoadError("Не удалось загрузить 3D-модель", "Возможно, ссылка устарела, удалена или нет доступа к GitHub (" + (err && err.message ? err.message : "ошибка сети") + ").");
+  });
 
-    var loaderBg = document.getElementById("loader-bg");
-    if (loaderBg) loaderBg.classList.add("hidden");
-
-    var STORAGE_KEY = "bazis3d_" + (gistId || MODEL_DATA.title || "model") + "_" + (MODEL_DATA.meshes ? MODEL_DATA.meshes.length : 0) + "_" + (MODEL_DATA.exportRev || "online");
-
+  function initViewer(MODEL_DATA) {
+    document.title = (MODEL_DATA.title || "3D Модель") + " — ★ PROект/PROмебель ★";
     document.getElementById("mdl-title").textContent = MODEL_DATA.title || "3D Модель";
     document.getElementById("holes-cnt").textContent = (MODEL_DATA.holes || []).length;
 
@@ -724,7 +655,7 @@
 
     var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 10, 50000);
     var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-    var baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    var baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1.5 : 2));
     var dragDpr = Math.min(baseDpr, 1.0);
     var currentDpr = baseDpr;
     renderer.setPixelRatio(baseDpr);
@@ -791,8 +722,8 @@
     var dir1 = new THREE.DirectionalLight(0xffffff, 0.48);
     dir1.position.set(2500, 4000, 3000);
     dir1.castShadow = true;
-    dir1.shadow.mapSize.width = 2048;
-    dir1.shadow.mapSize.height = 2048;
+    dir1.shadow.mapSize.width = window.innerWidth <= 720 ? 1024 : 2048;
+    dir1.shadow.mapSize.height = window.innerWidth <= 720 ? 1024 : 2048;
     dir1.shadow.bias = -0.0006;
     dir1.shadow.normalBias = 2.5;
     scene.add(dir1);
@@ -816,7 +747,7 @@
 
     function hexToRgb(hex) {
       var h = String(hex || "#c59f72").replace("#", "");
-      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
       var num = parseInt(h, 16) || 0xc59f72;
       return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
     }
@@ -828,8 +759,7 @@
       var b = Math.max(0, Math.min(255, Math.round(rgb[2] * factor)));
       return "#" + ("0" + r.toString(16)).slice(-2) + ("0" + g.toString(16)).slice(-2) + ("0" + b.toString(16)).slice(-2);
     }
-    // --- КОНЕЦ ЧАСТИ 1 ИЗ 4 (нажмите Enter и вставьте Часть 2) ---
-	// --- НАЧАЛО ЧАСТИ 2 ИЗ 4 ---
+
     function makeWoodTexture(baseHex, vertical) {
       var size = 512;
       var cv = document.createElement("canvas");
@@ -1026,7 +956,8 @@
       if (u.colorInput) u.colorInput.value = val;
       requestRender();
     }
-
+    // --- КОНЕЦ ЧАСТИ 1 ИЗ 8 (нажмите Enter и вставьте Часть 2) ---
+	// --- НАЧАЛО ЧАСТИ 2 ИЗ 8 ---
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
     var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
     var drawEdgeVisMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: false, opacity: 1.0, depthTest: true });
@@ -1038,7 +969,7 @@
     function makeHwMat(hex) {
       return new THREE.MeshStandardMaterial({ color: hex, metalness: 0.28, roughness: 0.52, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
     }
-    var hwFillMats = { hinge: makeHwMat(0xcbd5e1), hinge_cup: makeHwMat(0xcbd5e1), hinge_arm: makeHwMat(0x94a3b8), hinge_plate: makeHwMat(0x94a3b8), lift: makeHwMat(0x94a3b8), lift_fac: makeHwMat(0xcbd5e1), hanger: makeHwMat(0xe2e8f0), slide: makeHwMat(0xcbd5e1), leg: makeHwMat(0x64748b), confirmat: makeHwMat(0x64748b), fastener: makeHwMat(0x94a3b8), drawer_move: makeHwMat(0xcbd5e1) };
+    var hwFillMats = { hinge: makeHwMat(0xcbd5e1), hinge_cup: makeHwMat(0xcbd5e1), hinge_arm: makeHwMat(0x94a3b8), hinge_plate: makeHwMat(0x94a3b8), lift: makeHwMat(0x94a3b8), lift_fac: makeHwMat(0xcbd5e1), hanger: makeHwMat(0xe2e8f0), slide: makeHwMat(0xcbd5e1), leg: makeHwMat(0x64748b), confirmat: makeHwMat(0x64748b), fastener: makeHwMat(0x94a3b8), drawer_move: makeHwMat(0xcbd5e1), roller: makeHwMat(0x64748b) };
     var cutMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.55, metalness: 0.1, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
     var cutEdgeMat = new THREE.LineBasicMaterial({ color: 0x0369a1, transparent: true, opacity: 0.9 });
     var selMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.25, roughness: 0.4, side: THREE.DoubleSide });
@@ -1167,9 +1098,101 @@
       }
     }
 
+    function buildGroovedPanelGeometry(item, useHoriz) {
+      if (!item.l || item.l.length !== 1 || !item.cuts || item.cuts.length === 0) return null;
+      var lp = item.l[0]; if (lp.length < 4 || lp.length > 16) return null;
+      var pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+      for (var i = 0; i < lp.length; i++) { if (lp[i][0] < pMinX) pMinX = lp[i][0]; if (lp[i][0] > pMaxX) pMaxX = lp[i][0]; if (lp[i][1] < pMinY) pMinY = lp[i][1]; if (lp[i][1] > pMaxY) pMaxY = lp[i][1]; }
+      var rectArea = (pMaxX - pMinX) * (pMaxY - pMinY);
+      if (rectArea < 10 || Math.abs(polygonArea(lp) - rectArea) > rectArea * 0.015) return null;
+      var pZ0 = item.z0 || 0, pZ1 = pZ0 + (item.d || 16), cutBoxes = [];
+      for (var ci = 0; ci < item.cuts.length; ci++) {
+        var c = item.cuts[ci]; if (!c || c[0] === "cir") continue;
+        var x1 = c[0] + (c[4] || 0), y1 = c[1] + (c[5] || 0), x2 = c[2] + (c[4] || 0), y2 = c[3] + (c[5] || 0), w = Math.max(0.8, c[6] || 4), z1 = c[7], z2 = c[8];
+        var dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+        if (dx < 0.4 && dy < 0.4) continue;
+        var bx0, bx1, by0, by1;
+        if (dy <= 0.6) { bx0 = Math.min(x1, x2); bx1 = Math.max(x1, x2); by0 = (y1 + y2) * 0.5 - w * 0.5; by1 = (y1 + y2) * 0.5 + w * 0.5; }
+        else if (dx <= 0.6) { bx0 = (x1 + x2) * 0.5 - w * 0.5; bx1 = (x1 + x2) * 0.5 + w * 0.5; by0 = Math.min(y1, y2); by1 = Math.max(y1, y2); }
+        else continue;
+        if (bx0 <= pMinX + 1.5) bx0 = pMinX; if (bx1 >= pMaxX - 1.5) bx1 = pMaxX;
+        if (by0 <= pMinY + 1.5) by0 = pMinY; if (by1 >= pMaxY - 1.5) by1 = pMaxY;
+        if (z1 <= pZ0 + 0.5) z1 = pZ0; if (z2 >= pZ1 - 0.5) z2 = pZ1;
+        bx0 = Math.max(pMinX, bx0); bx1 = Math.min(pMaxX, bx1); by0 = Math.max(pMinY, by0); by1 = Math.min(pMaxY, by1); z1 = Math.max(pZ0, z1); z2 = Math.min(pZ1, z2);
+        if (bx1 - bx0 > 0.3 && by1 - by0 > 0.3 && z2 - z1 > 0.3) cutBoxes.push([bx0, bx1, by0, by1, z1, z2]);
+      }
+      if (cutBoxes.length === 0) return null;
+      function uniqSorted(arr) { arr.sort(function (a, b) { return a - b; }); var out = [arr[0]]; for (var k = 1; k < arr.length; k++) if (arr[k] - out[out.length - 1] > 0.15) out.push(arr[k]); return out; }
+      var rawX = [pMinX, pMaxX], rawY = [pMinY, pMaxY], rawZ = [pZ0, pZ1];
+      for (var bi = 0; bi < cutBoxes.length; bi++) { var b = cutBoxes[bi]; rawX.push(b[0], b[1]); rawY.push(b[2], b[3]); rawZ.push(b[4], b[5]); }
+      var xs = uniqSorted(rawX), ys = uniqSorted(rawY), zs = uniqSorted(rawZ), nx = xs.length - 1, ny = ys.length - 1, nz = zs.length - 1;
+      if (nx <= 0 || ny <= 0 || nz <= 0 || nx * ny * nz > 15000) return null;
+      var solid = new Uint8Array(nx * ny * nz);
+      function cellIdx(ix, iy, iz) { return (ix * ny + iy) * nz + iz; }
+      for (var ix = 0; ix < nx; ix++) {
+        var cx = (xs[ix] + xs[ix + 1]) * 0.5;
+        for (var iy = 0; iy < ny; iy++) {
+          var cy = (ys[iy] + ys[iy + 1]) * 0.5;
+          for (var iz = 0; iz < nz; iz++) {
+            var cz = (zs[iz] + zs[iz + 1]) * 0.5, isCut = false;
+            for (var cbi = 0; cbi < cutBoxes.length; cbi++) { var cb = cutBoxes[cbi]; if (cx > cb[0] && cx < cb[1] && cy > cb[2] && cy < cb[3] && cz > cb[4] && cz < cb[5]) { isCut = true; break; } }
+            solid[cellIdx(ix, iy, iz)] = isCut ? 0 : 1;
+          }
+        }
+      }
+      var pos = [], uvs = [];
+      function pushQuad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, uA, vA, uB, vB, uC, vC, uD, vD) {
+        pos.push(ax, ay, az, bx, by, bz, cx, cy, cz, ax, ay, az, cx, cy, cz, dx, dy, dz);
+        uvs.push(uA, vA, uB, vB, uC, vC, uA, vA, uC, vC, uD, vD);
+      }
+      for (var x = 0; x < nx; x++) {
+        var xA = xs[x], xB = xs[x + 1];
+        for (var y = 0; y < ny; y++) {
+          var yA = ys[y], yB = ys[y + 1];
+          for (var z = 0; z < nz; z++) {
+            if (!solid[cellIdx(x, y, z)]) continue;
+            var zA = zs[z], zB = zs[z + 1];
+            if (z === 0 || !solid[cellIdx(x, y, z - 1)]) pushQuad(xA, yA, zA, xA, yB, zA, xB, yB, zA, xB, yA, zA, xA, yA, xA, yB, xB, yB, xB, yA);
+            if (z === nz - 1 || !solid[cellIdx(x, y, z + 1)]) pushQuad(xA, yA, zB, xB, yA, zB, xB, yB, zB, xA, yB, zB, xA, yA, xB, yA, xB, yB, xA, yB);
+            if (y === 0 || !solid[cellIdx(x, y - 1, z)]) { if (useHoriz) pushQuad(xA, yA, zA, xB, yA, zA, xB, yA, zB, xA, yA, zB, xA, zA, xB, zA, xB, zB, xA, zB); else pushQuad(xA, yA, zA, xB, yA, zA, xB, yA, zB, xA, yA, zB, zA, xA, zA, xB, zB, xB, zB, xA); }
+            if (y === ny - 1 || !solid[cellIdx(x, y + 1, z)]) { if (useHoriz) pushQuad(xA, yB, zA, xA, yB, zB, xB, yB, zB, xB, yB, zA, xA, zA, xA, zB, xB, zB, xB, zA); else pushQuad(xA, yB, zA, xA, yB, zB, xB, yB, zB, xB, yB, zA, zA, xA, zB, xA, zB, xB, zA, xB); }
+            if (x === 0 || !solid[cellIdx(x - 1, y, z)]) { if (useHoriz) pushQuad(xA, yA, zA, xA, yA, zB, xA, yB, zB, xA, yB, zA, yA, zA, yA, zB, yB, zB, yB, zA); else pushQuad(xA, yA, zA, xA, yA, zB, xA, yB, zB, xA, yB, zA, zA, yA, zB, yA, zB, yB, zA, yB); }
+            if (x === nx - 1 || !solid[cellIdx(x + 1, y, z)]) { if (useHoriz) pushQuad(xB, yA, zA, xB, yB, zA, xB, yB, zB, xB, yA, zB, yA, zA, yB, zA, yB, zB, yA, zB); else pushQuad(xB, yA, zA, xB, yB, zA, xB, yB, zB, xB, yA, zB, zA, yA, zA, yB, zB, yB, zB, yA); }
+          }
+        }
+      }
+      if (pos.length < 9) return null;
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      g.computeVertexNormals();
+      return g;
+    }
+
     function buildGeometry(item, useHoriz) {
       if (item.t === "tri" && item.v && item.v.length >= 9 && item.i && item.i.length >= 3) {
         try {
+          if (item.pnl) {
+            var triCnt = Math.floor(item.i.length / 3), posArr = new Float32Array(triCnt * 9), uvArr = new Float32Array(triCnt * 6);
+            for (var ti = 0; ti < triCnt; ti++) {
+              var i0 = item.i[ti * 3] * 3, i1 = item.i[ti * 3 + 1] * 3, i2 = item.i[ti * 3 + 2] * 3;
+              var x0 = item.v[i0], y0 = item.v[i0 + 1], z0 = item.v[i0 + 2];
+              var x1 = item.v[i1], y1 = item.v[i1 + 1], z1 = item.v[i1 + 2];
+              var x2 = item.v[i2], y2 = item.v[i2 + 1], z2 = item.v[i2 + 2];
+              var po = ti * 9; posArr[po] = x0; posArr[po + 1] = y0; posArr[po + 2] = z0; posArr[po + 3] = x1; posArr[po + 4] = y1; posArr[po + 5] = z1; posArr[po + 6] = x2; posArr[po + 7] = y2; posArr[po + 8] = z2;
+              var e1x = x1 - x0, e1y = y1 - y0, e1z = z1 - z0, e2x = x2 - x0, e2y = y2 - y0, e2z = z2 - z0;
+              var fnx = Math.abs(e1y * e2z - e1z * e2y), fny = Math.abs(e1z * e2x - e1x * e2z), fnz = Math.abs(e1x * e2y - e1y * e2x);
+              var uo = ti * 6;
+              if (fnz >= fnx && fnz >= fny) { uvArr[uo] = x0; uvArr[uo + 1] = y0; uvArr[uo + 2] = x1; uvArr[uo + 3] = y1; uvArr[uo + 4] = x2; uvArr[uo + 5] = y2; }
+              else if (fny >= fnx) { if (useHoriz) { uvArr[uo] = x0; uvArr[uo + 1] = z0; uvArr[uo + 2] = x1; uvArr[uo + 3] = z1; uvArr[uo + 4] = x2; uvArr[uo + 5] = z2; } else { uvArr[uo] = z0; uvArr[uo + 1] = x0; uvArr[uo + 2] = z1; uvArr[uo + 3] = x1; uvArr[uo + 4] = z2; uvArr[uo + 5] = x2; } }
+              else { if (useHoriz) { uvArr[uo] = y0; uvArr[uo + 1] = z0; uvArr[uo + 2] = y1; uvArr[uo + 3] = z1; uvArr[uo + 4] = y2; uvArr[uo + 5] = z2; } else { uvArr[uo] = z0; uvArr[uo + 1] = y0; uvArr[uo + 2] = z1; uvArr[uo + 3] = y1; uvArr[uo + 4] = z2; uvArr[uo + 5] = y2; } }
+            }
+            var pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+            pGeo.setAttribute("uv", new THREE.BufferAttribute(uvArr, 2));
+            pGeo.computeVertexNormals();
+            return pGeo;
+          }
           var tGeo = new THREE.BufferGeometry();
           tGeo.setAttribute("position", new THREE.Float32BufferAttribute(item.v, 3));
           tGeo.setIndex(item.i); tGeo.computeVertexNormals();
@@ -1180,6 +1203,10 @@
         } catch (e) {}
       }
       if (item.t === "ext" && item.l && item.l.length > 0) {
+        if (item.cuts && item.cuts.length > 0) {
+          var grooved = buildGroovedPanelGeometry(item, useHoriz);
+          if (grooved) return grooved;
+        }
         try {
           var loops = item.l.filter(function (lp) { return lp.length >= 3 && polygonArea(lp) > 0.5; });
           loops.sort(function (a, b) { return polygonArea(b) - polygonArea(a); });
@@ -1342,7 +1369,7 @@
       var rawN = new THREE.Vector3(a[2], a[6], a[10]);
       if (rawN.lengthSq() < 1e-6) rawN.set(0, 0, 1); else rawN.normalize();
       var blkId = item.bk || 0;
-      mesh.userData = { meshIdx: dataIdx, name: item.n, geomType: item.t, matId: item.mat, origMat: mat, basePos: mesh.position.clone(), localCenter: locCtr, edgePosArr: edgePosArr, ownEdge: null, ownHidEdge: null, isFacade: !!item.f && !(!(item.fg > 0) && !(item.cg > 0) && isFillerOrFalsePanelName(item.n)), isDrawerFront: !!item.drw, drawerGroup: item.dg || 0, isInnerDrawer: !!item.idrw, isInnerDrawerFront: !!item.idf, innerNormalFixed: false, isCoupeDoor: !!item.cp, coupeGroup: item.cg || 0, facadeGroup: item.fg || 0, blockId: blkId, blockName: (blkId > 0 && blocksList[blkId]) ? blocksList[blkId] : "", isBackPanel: !!item.bp, cutsCount: item.cuts ? item.cuts.length : 0, millCount: item.mill ? item.mill.length : 0, manualHidden: false, size: item.sz || [0, 0, 0], panelNormal: rawN, attachedBoxMeshes: [], attachedCoupeMeshes: [], attachedFacadeMeshes: [], drawerMaster: null, coupeMaster: null, facadeMaster: null, foldMaster: null, foldSlave: null, rig: null };
+      mesh.userData = { meshIdx: dataIdx, name: item.n, geomType: item.t, isPanel: !!(item.t === "ext" || item.pnl), matId: item.mat, origMat: mat, basePos: mesh.position.clone(), localCenter: locCtr, edgePosArr: edgePosArr, ownEdge: null, ownHidEdge: null, isFacade: !!item.f && !(!(item.fg > 0) && !(item.cg > 0) && isFillerOrFalsePanelName(item.n)), isDrawerFront: !!item.drw, drawerGroup: item.dg || 0, isInnerDrawer: !!item.idrw, isInnerDrawerFront: !!item.idf, innerNormalFixed: false, isCoupeDoor: !!item.cp, coupeGroup: item.cg || 0, facadeGroup: item.fg || 0, blockId: blkId, blockName: (blkId > 0 && blocksList[blkId]) ? blocksList[blkId] : "", isBackPanel: !!item.bp, cutsCount: item.cuts ? item.cuts.length : 0, millCount: item.mill ? item.mill.length : 0, manualHidden: false, size: item.sz || [0, 0, 0], panelNormal: rawN, attachedBoxMeshes: [], attachedCoupeMeshes: [], attachedFacadeMeshes: [], drawerMaster: null, coupeMaster: null, facadeMaster: null, foldMaster: null, foldSlave: null, rig: null };
       rootGroup.add(mesh); allMeshes.push(mesh); meshByDataIdx[dataIdx] = mesh;
     });
     document.getElementById("cuts-cnt").textContent = allCutMeshes.length;
@@ -1457,7 +1484,7 @@
       if (item.ax && item.ax.length === 3) hAxis = new THREE.Vector3(item.ax[0], item.ax[1], item.ax[2]).transformDirection(hm4).normalize();
       else { if (hSz.x >= hSz.y && hSz.x >= hSz.z) hAxis = new THREE.Vector3(1, 0, 0); else if (hSz.y >= hSz.x && hSz.y >= hSz.z) hAxis = new THREE.Vector3(0, 1, 0); else hAxis = new THREE.Vector3(0, 0, 1); }
       var hPts = [new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.min.z), new THREE.Vector3(hBox.min.x, hBox.min.y, hBox.max.z), new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.min.z), new THREE.Vector3(hBox.min.x, hBox.max.y, hBox.max.z), new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.min.z), new THREE.Vector3(hBox.max.x, hBox.min.y, hBox.max.z), new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.min.z), new THREE.Vector3(hBox.max.x, hBox.max.y, hBox.max.z)];
-      ho.userData = { name: item.n || "Фурнитура", hwKind: kind, drawerGroup: item.dg || 0, isInnerDrawer: !!item.idrw, coupeGroup: item.cg || 0, facadeGroup: item.fg || 0, blockId: item.bk || 0, ownerMesh: null, basePos: ho.position.clone(), axisWorld: hAxis, box: hBox, center: hCtr, pts: hPts };
+      ho.userData = { name: item.n || "Фурнитура", hwKind: kind, matId: (typeof item.mat === "number") ? item.mat : -1, drawerGroup: item.dg || 0, isInnerDrawer: !!item.idrw, coupeGroup: item.cg || 0, facadeGroup: item.fg || 0, blockId: item.bk || 0, ownerMesh: null, basePos: ho.position.clone(), axisWorld: hAxis, box: hBox, center: hCtr, pts: hPts };
       allHwObjects.push(ho);
     }
 
@@ -1472,7 +1499,7 @@
           return;
         }
       }
-      var ho = new THREE.Group(), fMat = hwFillMats[kind] || hwFillMats.fastener;
+      var ho = new THREE.Group(), fMat = (typeof item.mat === "number" && threeMats[item.mat]) ? threeMats[item.mat] : (hwFillMats[kind] || hwFillMats.fastener);
       if (built.mode === "mesh") { if (built.faceGeo) ho.add(new THREE.Mesh(built.faceGeo, fMat)); if (built.edgeGeo) ho.add(new THREE.LineSegments(built.edgeGeo, hwEdgeMat)); }
       else if (built.mode === "cyls") {
         for (var ci = 0; ci < built.cyls.length; ci++) {
@@ -1560,8 +1587,8 @@
       }
       return list;
     }
-    // --- КОНЕЦ ЧАСТИ 2 ИЗ 4 (нажмите Enter и вставьте Часть 3) ---
-	// --- НАЧАЛО ЧАСТИ 3 ИЗ 4 ---
+    // --- КОНЕЦ ЧАСТИ 2 ИЗ 8 (нажмите Enter и вставьте Часть 3) ---
+	// --- НАЧАЛО ЧАСТИ 3 ИЗ 8 ---
     function linkCoupeDoors() {
       var groups = {};
       allMeshes.forEach(function (m) {
@@ -1592,11 +1619,11 @@
         var master = list[0], bestScore = -1;
         list.forEach(function (m) {
           var pts = baseMeshPts.get(m) || [], b = new THREE.Box3().setFromPoints(pts), s = new THREE.Vector3(); b.getSize(s);
-          var score = (m.userData.geomType === "ext" ? 1000000 : 0) + (s.x * s.y + s.y * s.z + s.x * s.z);
+          var score = ((m.userData.geomType === "ext" || m.userData.isPanel) ? 1000000 : 0) + (s.x * s.y + s.y * s.z + s.x * s.z);
           if (score > bestScore) { bestScore = score; master = m; }
         });
         var mnH = new THREE.Vector3(master.userData.panelNormal.x, 0, master.userData.panelNormal.z);
-        if (master.userData.geomType === "ext" && mnH.lengthSq() > 0.25) grpNormal.copy(mnH.normalize());
+        if ((master.userData.geomType === "ext" || master.userData.isPanel) && mnH.lengthSq() > 0.25) grpNormal.copy(mnH.normalize());
         master.userData.panelNormal = grpNormal;
         var parts = [];
         list.forEach(function (m) { m.userData.isFacade = true; if (m !== master) { m.userData.facadeMaster = master; parts.push(m); } });
@@ -1638,8 +1665,7 @@
     }
 
     function linkDrawersToFacades() {
-      var usedBoxMeshes = new Set();
-      var groups = {}, hwGroups = {};
+      var usedBoxMeshes = new Set(), groups = {}, hwGroups = {};
       allMeshes.forEach(function (m) { var dg = m.userData.drawerGroup; if (dg > 0) { if (!groups[dg]) groups[dg] = []; groups[dg].push(m); } });
       allHwObjects.forEach(function (ho) {
         var u = ho.userData, k = u.hwKind;
@@ -1681,7 +1707,7 @@
           if (m.userData.isInnerDrawerFront) innerFronts.push(m);
           else if (m.userData.isFacade && !m.userData.facadeMaster) {
             var mf = buildPanelFrame(m);
-            if (mf.width >= 120 && mf.height >= 60 && m.userData.geomType === "ext") facs.push(m);
+            if (mf.width >= 120 && mf.height >= 60 && (m.userData.geomType === "ext" || m.userData.isPanel)) facs.push(m);
             else { m.userData.isFacade = false; m.userData.isDrawerFront = false; boxes.push(m); }
           } else if (!m.userData.isFacade) boxes.push(m);
         });
@@ -1815,6 +1841,39 @@
       });
     }
 
+    function detectRollerCoupeDoors() {
+      var rollers = allHwObjects.filter(function (ho) { return ho.userData && ho.userData.hwKind === "roller"; });
+      if (rollers.length === 0) return;
+      var facInfos = [];
+      allMeshes.forEach(function (m) {
+        var u = m.userData;
+        if (!u.isFacade || u.facadeMaster || u.coupeMaster || u.drawerMaster || u.isDrawerFront || (u.attachedBoxMeshes && u.attachedBoxMeshes.length > 0)) return;
+        var f = buildPanelFrame(m);
+        if (f.height < 120 || f.width < 120) return;
+        if (getFacadeCupHoles(f).length > 0 || getFacadeHingeHw(f, u.blockId).length > 0) return;
+        facInfos.push({ mesh: m, f: f, midN: (f.minN + f.maxN) * 0.5, blk: u.blockId || 0 });
+      });
+      if (facInfos.length === 0) return;
+      rollers.forEach(function (ho) {
+        var u = ho.userData, bestFi = null, bestScore = Infinity;
+        for (var i = 0; i < facInfos.length; i++) {
+          var fi = facInfos[i], f = fi.f;
+          var hN = projectPoints(u.pts, f.nAxis), hU = projectPoints(u.pts, f.sideAxis), hY = projectPoints(u.pts, UP);
+          var cU = u.center.dot(f.sideAxis);
+          if (cU < f.minU - 14 || cU > f.maxU + 14) continue;
+          if (hY[0] > f.maxY + 42 || hY[1] < f.minY - 42) continue;
+          var gapN = Math.max(0, Math.max(f.minN - hN[1], hN[0] - f.maxN));
+          if (gapN > 20) continue;
+          var gapU = Math.max(0, Math.max(f.minU - hU[1], hU[0] - f.maxU));
+          var gapY = Math.max(0, Math.max(f.minY - hY[1], hY[0] - f.maxY));
+          var blkPen = (u.blockId && fi.blk && u.blockId !== fi.blk) ? 4 : 0;
+          var score = gapN * 12 + Math.abs((hN[0] + hN[1]) * 0.5 - fi.midN) * 2 + gapU * 3 + gapY + blkPen;
+          if (score < bestScore) { bestScore = score; bestFi = fi; }
+        }
+        if (bestFi) { bestFi.mesh.userData.isCoupeDoor = true; u.rollerDoorMesh = bestFi.mesh; }
+      });
+    }
+
     function linkCornerFoldDoors() {
       var cands = [];
       allMeshes.forEach(function (m) {
@@ -1885,11 +1944,64 @@
       if (Math.abs(plusScore - minusScore) > 100) return (minusScore > plusScore) ? 1 : -1;
       return (frame.center.clone().sub(modelCenter).dot(frame.nAxis) >= 0) ? 1 : -1;
     }
-
+    // --- КОНЕЦ ЧАСТИ 3 ИЗ 8 (нажмите Enter и вставьте Часть 4) ---
+	// --- НАЧАЛО ЧАСТИ 4 ИЗ 8 ---
     var animRigs = [];
+    function getCoupeBoundsAndTravel(facadeMesh, rightDir, outDir) {
+      var f = buildPanelFrame(facadeMesh), selfPts = (baseMeshPts.get(facadeMesh) || []).slice();
+      (facadeMesh.userData.attachedCoupeMeshes || []).forEach(function (cm) { selfPts = selfPts.concat(baseMeshPts.get(cm) || []); });
+      var prR = projectPoints(selfPts, rightDir), prN = projectPoints(selfPts, f.nAxis);
+      var dMinR = prR[0], dMaxR = prR[1], dW = Math.max(50, dMaxR - dMinR), dMidN = (prN[0] + prN[1]) * 0.5, dThick = Math.max(10, prN[1] - prN[0]);
+      var openMinR = dMinR, openMaxR = dMaxR, sameTrackSibs = [];
+      allMeshes.forEach(function (other) {
+        if (other === facadeMesh || !other.userData.isCoupeDoor || other.userData.coupeMaster || other.userData.facadeMaster) return;
+        var sf = buildPanelFrame(other);
+        if (Math.abs(sf.nAxis.dot(f.nAxis)) < 0.9) return;
+        var ovY = Math.min(f.maxY, sf.maxY) - Math.max(f.minY, sf.minY);
+        if (ovY < Math.min(f.height, sf.height) * 0.45) return;
+        var sPts = (baseMeshPts.get(other) || []).slice();
+        (other.userData.attachedCoupeMeshes || []).forEach(function (cm) { sPts = sPts.concat(baseMeshPts.get(cm) || []); });
+        var sN = projectPoints(sPts, f.nAxis), sMidN = (sN[0] + sN[1]) * 0.5;
+        if (Math.abs(sMidN - dMidN) > 125) return;
+        var sR = projectPoints(sPts, rightDir);
+        if (sR[0] < openMinR) openMinR = sR[0];
+        if (sR[1] > openMaxR) openMaxR = sR[1];
+        if (Math.abs(sMidN - dMidN) < Math.max(8, dThick * 0.65)) sameTrackSibs.push({ minR: sR[0], maxR: sR[1] });
+      });
+      var bestLeftWall = -Infinity, bestRightWall = Infinity;
+      allMeshes.forEach(function (m) {
+        if (m === facadeMesh || m.userData.isFacade || m.userData.isBackPanel || baseMeshHoriz.get(m)) return;
+        var pts = baseMeshPts.get(m) || []; if (pts.length === 0) return;
+        var oR = projectPoints(pts, rightDir), oY = projectPoints(pts, UP), oN = projectPoints(pts, f.nAxis);
+        if ((oR[1] - oR[0]) > 48 || (oY[1] - oY[0]) < f.height * 0.55) return;
+        if (Math.min(f.maxY, oY[1]) - Math.max(f.minY, oY[0]) < f.height * 0.45) return;
+        if (Math.max(0, Math.max(prN[0] - oN[1], oN[0] - prN[1])) > 60) return;
+        if (oR[1] <= openMinR + 3 && openMinR - oR[1] <= Math.max(80, dW * 1.35) && oR[1] > bestLeftWall) bestLeftWall = oR[1];
+        if (oR[0] >= openMaxR - 3 && oR[0] - openMaxR <= Math.max(80, dW * 1.35) && oR[0] < bestRightWall) bestRightWall = oR[0];
+      });
+      if (bestLeftWall > -Infinity) openMinR = Math.min(openMinR, bestLeftWall + 1.5);
+      if (bestRightWall < Infinity) openMaxR = Math.max(openMaxR, bestRightWall - 1.5);
+      var limitL = openMinR, limitR = openMaxR, hasSameL = false, hasSameR = false;
+      for (var si = 0; si < sameTrackSibs.length; si++) {
+        var sb = sameTrackSibs[si];
+        if (sb.maxR <= dMinR + 18) { hasSameL = true; if (sb.maxR + 2 > limitL) limitL = sb.maxR + 2; }
+        if (sb.minR >= dMaxR - 18) { hasSameR = true; if (sb.minR - 2 < limitR) limitR = sb.minR - 2; }
+      }
+      return { doorW: dW, distLeft: Math.max(0, Math.round(dMinR - limitL)), distRight: Math.max(0, Math.round(limitR - dMaxR)), hasSameL: hasSameL, hasSameR: hasSameR };
+    }
+
     function detectHingeMode(frame, facadeMesh, outDir) {
       var rightDir = new THREE.Vector3().crossVectors(UP, outDir).normalize();
-      if (facadeMesh.userData.isCoupeDoor) return (frame.center.clone().sub(modelCenter).dot(rightDir) <= 0) ? "coupe_right" : "coupe_left";
+      if (facadeMesh.userData.isCoupeDoor) {
+        var cp = getCoupeBoundsAndTravel(facadeMesh, rightDir, outDir);
+        if (cp.distLeft < 35 && cp.distRight >= 35) return "coupe_right";
+        if (cp.distRight < 35 && cp.distLeft >= 35) return "coupe_left";
+        if (!cp.hasSameL && cp.hasSameR && cp.distLeft >= 35) return "coupe_left";
+        if (!cp.hasSameR && cp.hasSameL && cp.distRight >= 35) return "coupe_right";
+        if (cp.distLeft > cp.distRight + 20) return "coupe_left";
+        if (cp.distRight > cp.distLeft + 20) return "coupe_right";
+        return (frame.center.clone().sub(modelCenter).dot(rightDir) <= 0) ? "coupe_right" : "coupe_left";
+      }
       if (facadeMesh.userData.isDrawerFront || facadeMesh.userData.isInnerDrawerFront || facadeMesh.userData.attachedBoxMeshes.length > 0) return "slide";
       if (facadeMesh.userData.forcedHingeSide) return facadeMesh.userData.forcedHingeSide;
       var prR = projectPoints(frame.pts, rightDir), midR = (prR[0] + prR[1]) * 0.5, midY = (frame.minY + frame.maxY) * 0.5, spanR = prR[1] - prR[0];
@@ -1918,9 +2030,11 @@
       return 320;
     }
 
-    function computeCoupeDistance(rig, rightDir) {
-      var allPts = []; rig.meshes.forEach(function (rm) { allPts = allPts.concat(baseMeshPts.get(rm)); });
-      var prR = projectPoints(allPts, rightDir); return Math.max(220, Math.round((prR[1] - prR[0]) * 0.88));
+    function computeCoupeDistance(rig, rightDir, mode, outDir) {
+      var cp = getCoupeBoundsAndTravel(rig.mesh, rightDir, outDir || rig.outDir);
+      var d = (mode === "coupe_left") ? cp.distLeft : cp.distRight;
+      if (d >= 25) return d;
+      return Math.max(220, Math.round(cp.doorW * 0.94));
     }
 
     var _deltaMat = new THREE.Matrix4(), _foldMat = new THREE.Matrix4(), _tmpHoleMat = new THREE.Matrix4(), _zeroMat = new THREE.Matrix4().makeScale(0, 0, 0), _animQuat = new THREE.Quaternion();
@@ -1981,8 +2095,8 @@
       var pivotR = (prR[0] + prR[1]) * 0.5, pivotY = (prY[0] + prY[1]) * 0.5, rotAxisVec = UP.clone(), openAngle = 0, slideVec = new THREE.Vector3(0, 0, 0);
       var swingRad = Math.PI * (mesh.userData.swingDeg || (rig.foldChild ? 162 : 95)) / 180, flipRad = Math.PI * 82 / 180;
       if (mode === "slide") slideVec.copy(outDir).multiplyScalar(computeSlideDistance(mesh, outDir));
-      else if (mode === "coupe_left") slideVec.copy(rightDir).multiplyScalar(-computeCoupeDistance(rig, rightDir));
-      else if (mode === "coupe_right") slideVec.copy(rightDir).multiplyScalar(computeCoupeDistance(rig, rightDir));
+      else if (mode === "coupe_left") slideVec.copy(rightDir).multiplyScalar(-computeCoupeDistance(rig, rightDir, "coupe_left", outDir));
+      else if (mode === "coupe_right") slideVec.copy(rightDir).multiplyScalar(computeCoupeDistance(rig, rightDir, "coupe_right", outDir));
       else if (mode === "left") { pivotR = prR[0]; rotAxisVec.copy(UP); openAngle = -swingRad; }
       else if (mode === "right") { pivotR = prR[1]; rotAxisVec.copy(UP); openAngle = swingRad; }
       else if (mode === "top") { pivotY = prY[1]; rotAxisVec.copy(rightDir); openAngle = -flipRad; }
@@ -2040,13 +2154,9 @@
       });
       var panelSpecs = [];
       allMeshes.forEach(function (m) {
-        if (m.userData.geomType !== "ext") return;
+        if (m.userData.geomType !== "ext" && !m.userData.isPanel) return;
         var pts = baseMeshPts.get(m); if (!pts || pts.length === 0) return;
-        var f = buildPanelFrame(m);
-        var box = f.box.clone().expandByScalar(1.2);
-        var norm = m.userData.panelNormal.clone().normalize();
-        var isHoriz = Math.abs(norm.y) > 0.7;
-        var prN = projectPoints(pts, norm);
+        var f = buildPanelFrame(m), box = f.box.clone().expandByScalar(1.2), norm = m.userData.panelNormal.clone().normalize(), isHoriz = Math.abs(norm.y) > 0.7, prN = projectPoints(pts, norm);
         panelSpecs.push({ mesh: m, f: f, box: box, norm: norm, isHoriz: isHoriz, minN: prN[0], maxN: prN[1], rigEntry: rigMeshTarget.get(m) || null, blockId: m.userData.blockId || 0 });
       });
       var sampleTs = [0.2, 0.5, 0.8], pt = new THREE.Vector3();
@@ -2062,25 +2172,15 @@
             pt.lerpVectors(h1, h2, sampleTs[ti]);
             var pN = pt.dot(ps.norm);
             if (pN < ps.minN - 0.45 || pN > ps.maxN + 0.45) continue;
-            if (ps.isHoriz) {
-              if (pt.x < pf.box.min.x - 0.6 || pt.x > pf.box.max.x + 0.6 || pt.z < pf.box.min.z - 0.6 || pt.z > pf.box.max.z + 0.6) continue;
-            } else {
-              var pU = pt.dot(pf.sideAxis);
-              if (pU < pf.minU - 0.6 || pU > pf.maxU + 0.6 || pt.y < pf.minY - 0.6 || pt.y > pf.maxY + 0.6) continue;
-            }
+            if (ps.isHoriz) { if (pt.x < pf.box.min.x - 0.6 || pt.x > pf.box.max.x + 0.6 || pt.z < pf.box.min.z - 0.6 || pt.z > pf.box.max.z + 0.6) continue; }
+            else { var pU = pt.dot(pf.sideAxis); if (pU < pf.minU - 0.6 || pU > pf.maxU + 0.6 || pt.y < pf.minY - 0.6 || pt.y > pf.maxY + 0.6) continue; }
             inCnt++;
           }
           if (inCnt < 2) continue;
-          var align = Math.abs(hDir.dot(ps.norm));
-          var blkBonus = (hBlk && ps.blockId && hBlk === ps.blockId) ? 0.5 : 0;
-          var carcassBias = ps.rigEntry ? 0 : 0.15;
-          var sc = inCnt * 10 + align * 2 + blkBonus + carcassBias;
+          var sc = inCnt * 10 + Math.abs(hDir.dot(ps.norm)) * 2 + ((hBlk && ps.blockId && hBlk === ps.blockId) ? 0.5 : 0) + (ps.rigEntry ? 0 : 0.15);
           if (inCnt > bestCnt || (inCnt === bestCnt && sc > bestScore)) { bestCnt = inCnt; bestScore = sc; bestSpec = ps; }
         }
-        if (bestSpec && bestSpec.rigEntry) {
-          bestSpec.rigEntry.list.push({ hi: hi, owner: bestSpec.rigEntry.mesh });
-          holeOwnerMesh[hi] = bestSpec.rigEntry.mesh;
-        }
+        if (bestSpec && bestSpec.rigEntry) { bestSpec.rigEntry.list.push({ hi: hi, owner: bestSpec.rigEntry.mesh }); holeOwnerMesh[hi] = bestSpec.rigEntry.mesh; }
       }
       animRigs.forEach(function (r) { updateRigHoles(r); });
     }
@@ -2138,7 +2238,22 @@
         }
         if (k === "hinge_arm" || k === "hinge_plate" || k === "slide") return;
         var targetRig = null;
-        if (u.facadeGroup > 0) { for (var fi = 0; fi < rigInfos.length; fi++) { if (rigInfos[fi].rig.mesh.userData.facadeGroup === u.facadeGroup) { targetRig = rigInfos[fi].rig; break; } } }
+        if (k === "roller") {
+          if (u.rollerDoorMesh && u.rollerDoorMesh.userData && u.rollerDoorMesh.userData.rig) targetRig = u.rollerDoorMesh.userData.rig;
+          if (!targetRig) {
+            var bestRScore = Infinity;
+            for (var riR = 0; riR < rigInfos.length; riR++) {
+              var rr = rigInfos[riR]; if (!rr.rig.mesh.userData.isCoupeDoor) continue;
+              var rf = rr.frame, rN = projectPoints(u.pts, rf.nAxis), rU = projectPoints(u.pts, rf.sideAxis), rY = projectPoints(u.pts, UP);
+              var cUR = u.center.dot(rf.sideAxis);
+              if (cUR < rf.minU - 18 || cUR > rf.maxU + 18 || rY[0] > rf.maxY + 45 || rY[1] < rf.minY - 45) continue;
+              var gN = Math.max(0, Math.max(rf.minN - rN[1], rN[0] - rf.maxN)); if (gN > 24) continue;
+              var rSc = gN * 12 + Math.abs((rN[0] + rN[1]) * 0.5 - (rf.minN + rf.maxN) * 0.5) * 2 + Math.max(0, Math.max(rf.minU - rU[1], rU[0] - rf.maxU)) * 3;
+              if (rSc < bestRScore) { bestRScore = rSc; targetRig = rr.rig; }
+            }
+          }
+        }
+        if (!targetRig && u.facadeGroup > 0) { for (var fi = 0; fi < rigInfos.length; fi++) { if (rigInfos[fi].rig.mesh.userData.facadeGroup === u.facadeGroup) { targetRig = rigInfos[fi].rig; break; } } }
         if (!targetRig && (k === "hinge_cup" || k === "hinge" || k === "lift_fac")) {
           var maxInw = (k === "hinge_cup") ? 28 : ((k === "lift_fac") ? 32 : 22), maxOver = (k === "hinge_cup") ? 18 : 14;
           if (k === "hinge_cup" || k === "hinge") {
@@ -2186,7 +2301,7 @@
       var invRoot = invertMat4(rootGroup.matrixWorld), relM = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), byBlock = {}, dynamicHw = [];
       for (var i = 0; i < allHwObjects.length; i++) {
         var ho = allHwObjects[i], u = ho.userData || {};
-        if (u.ownerMesh || u.hwKind === "confirmat" || u.hwKind === "hinge_arm" || u.hwKind === "hinge_plate") {
+        if (u.ownerMesh || u.hwKind === "confirmat" || u.hwKind === "hinge_arm" || u.hwKind === "hinge_plate" || u.hwKind === "roller" || (typeof u.matId === "number" && u.matId >= 0)) {
           ho.traverse(function (ch) { if (ch.isMesh) { ch.userData.origHwMat = ch.material; allHwMeshesForStyle.push(ch); } else if (ch.isLineSegments || ch.type === "LineSegments") allHwLinesForStyle.push(ch); });
           dynamicHw.push(ho);
           if (u.hwKind === "confirmat" && !u.ownerMesh) confirmatHwObjects.push(ho);
@@ -2244,6 +2359,7 @@
     linkCoupeDoors();
     linkFacadeGroups();
     linkDrawersToFacades();
+    detectRollerCoupeDoors();
     linkCornerFoldDoors();
     allMeshes.forEach(function (m) {
       if ((m.userData.isFacade || m.userData.isInnerDrawerFront) && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster && !m.userData.foldMaster) ensureFacadeRig(m);
@@ -2305,7 +2421,8 @@
       if (item.t && item.tp) { var sp = makeDimLabelSprite(item.t, item.ts); sp.position.copy(new THREE.Vector3(item.tp[0], item.tp[1], item.tp[2]).applyMatrix4(dm4)); dimsGroup.add(sp); }
     });
     rootGroup.add(dimsGroup);
-
+    // --- КОНЕЦ ЧАСТИ 4 ИЗ 8 (нажмите Enter и вставьте Часть 5) ---
+	// --- НАЧАЛО ЧАСТИ 5 ИЗ 8 ---
     var autoDimsGroup = new THREE.Group(); autoDimsGroup.visible = false;
     var autoDimLineMats = [], autoDimHitSprites = [], autoDimRuntime = {}, selectedAutoDimId = null, adPickMode = null, adDimFirstPt = null, adDragState = null, adJustInteracted = false;
     function makeDefaultAutoDimCfg() { return { showOverall: true, showBlocks: true, showHeights: true, showCallouts: true, fontScale: 120, offsetScale: 100, overrides: {}, callouts: {}, customCallouts: [], customDims: [] }; }
@@ -2403,7 +2520,7 @@
     }
     function makeCalloutAnchorSprite(isSel) { return makeSnapDotSprite(isSel ? "#f59e0b" : "#2563eb", isSel ? 44 : 34, isSel ? 46 : 36); }
     function applyAutoDimTheme() {
-      autoDimLineMats.forEach(function (dm) { var u = dm.userData || {}; if (u.isSelected) { dm.color.set("#d97706"); return; } if (drawingMode && !drawingDark) dm.color.set(u.drawHex || "#0f172a"); else if (darkTheme || (drawingMode && drawingDark)) dm.color.set(u.darkHex || "#93c5fd"); else dm.color.set(u.baseHex || "#1d4ed8"); });
+      autoDimLineMats.forEach(function (dm) { var u = dm.userData || {}; if (u.isSelected) { dm.color.set("#d97706"); return; } if (drawingMode) dm.color.set(u.drawHex || "#0f172a"); else if (darkTheme) dm.color.set(u.darkHex || "#93c5fd"); else dm.color.set(u.baseHex || "#1d4ed8"); });
     }
     function fillDimPositionsBuffer(arr, p1, p2, ext1, ext2, tickDir) {
       var dist = p1.distanceTo(p2), dir = (dist > 1e-4) ? new THREE.Vector3().subVectors(p2, p1).normalize() : new THREE.Vector3(1, 0, 0), perp = tickDir.clone().normalize(), ov = 16, idx = 0;
@@ -2721,8 +2838,8 @@
     }
     rootGroup.updateMatrixWorld(true);
     document.getElementById("mdl-dims").textContent = Math.round(size.x) + " × " + Math.round(size.y) + " × " + Math.round(size.z) + " мм";
-    // --- КОНЕЦ ЧАСТИ 3 ИЗ 4 (нажмите Enter и вставьте Часть 4) ---
-	// --- НАЧАЛО ЧАСТИ 4 ИЗ 4 ---
+    // --- КОНЕЦ ЧАСТИ 5 ИЗ 8 (нажмите Enter и вставьте Часть 6) ---
+	// --- НАЧАЛО ЧАСТИ 6 ИЗ 8 ---
     var maxDim = Math.max(size.x, size.y, size.z, 500);
     var gridSize = Math.ceil((maxDim * 2.2) / 500) * 500;
     var grid = new THREE.GridHelper(gridSize, Math.round(gridSize / 100), 0x94a3b8, 0xcbd5e1);
@@ -3030,7 +3147,8 @@
       if (!explodePlan || explodePlan.blockId !== isolatedBlockId) { explodePlan = buildBlockExplodePlan(isolatedBlockId); if (!explodePlan) { showToast("В этом блоке нет отдельных корпусных деталей для разборки"); return; } updateVisibility(); }
       explodeTarget = (explodeTarget >= 0.5) ? 0 : 1; updateExplodeUi(); requestRender();
     }
-
+    // --- КОНЕЦ ЧАСТИ 6 ИЗ 8 (нажмите Enter и вставьте Часть 7) ---
+	// --- НАЧАЛО ЧАСТИ 7 ИЗ 8 ---
     var _sortCenter = new THREE.Vector3(), _sortList = [];
     function sortTransparentMeshes() {
       if (!xrayMode || drawingMode) return;
@@ -3253,33 +3371,63 @@
     setMatPanelOpen(false);
     onEl("btn-mat-panel", "click", function () { setMatPanelOpen(!matPanelOpen); });
 
-   // --- Эффекты мышки: Конфирмат и Отвёртка ---
+    // --- Эффекты мышки: лёгкий SVG-курсор (без тени, с автопаузой при вращении) ---
     var MOUSE_FX_KEY = "bazis3d_mouse_fx";
     var mouseFx = "none";
     var cfCursorEl = document.getElementById("cf-cursor");
     var cfScrewTimer = null;
     var cfHolding = false;
+    var cfMoveBound = false;
+    var cfDownX = 0, cfDownY = 0;
+    function cfSetPos(x, y) {
+      if (cfCursorEl) cfCursorEl.style.transform = "translate3d(" + (x - 3) + "px," + (y - 3) + "px,0)";
+    }
+    function cfIsCrosshairMode() {
+      return document.body.classList.contains("ad-picking") || (typeof annotMode !== "undefined" && annotMode);
+    }
+    function onCfPointerMove(e) {
+      if (mouseFx === "none" || !cfCursorEl) return;
+      if (e.pointerType === "touch" || cfIsCrosshairMode()) { cfCursorEl.classList.remove("visible", "screwing"); return; }
+      cfSetPos(e.clientX, e.clientY);
+      if (!cfCursorEl.classList.contains("visible")) cfCursorEl.classList.add("visible");
+      if (cfHolding && Math.hypot(e.clientX - cfDownX, e.clientY - cfDownY) > 8) {
+        cfHolding = false;
+        if (cfScrewTimer) { clearTimeout(cfScrewTimer); cfScrewTimer = null; }
+        cfCursorEl.classList.remove("screwing");
+      }
+    }
+    function stopFxClick() {
+      cfHolding = false;
+      if (cfScrewTimer) { clearTimeout(cfScrewTimer); cfScrewTimer = null; }
+      if (cfCursorEl) { cfCursorEl.classList.remove("visible", "screwing"); cfCursorEl.style.transform = ""; }
+    }
+    function stopCfScrew() {
+      cfHolding = false;
+      if (!cfScrewTimer && cfCursorEl) cfCursorEl.classList.remove("screwing");
+    }
     try {
       var savedFx = localStorage.getItem(MOUSE_FX_KEY);
       if (savedFx === "1" || savedFx === "confirmat") mouseFx = "confirmat";
       else if (savedFx === "screwdriver") mouseFx = "screwdriver";
       else mouseFx = "none";
     } catch (e) {}
-    if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing");
-
     function applyMouseFx() {
+      stopFxClick();
       var isTouchOnly = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
       var active = (mouseFx !== "none") && !isTouchOnly;
-      document.body.classList.toggle("fx-confirmat", active);
-      if (cfCursorEl) {
-        if (active) cfCursorEl.setAttribute("data-fx", mouseFx);
-        else cfCursorEl.classList.remove("visible", "screwing");
+      document.documentElement.classList.toggle("fx-cur", active);
+      if (cfCursorEl && active) cfCursorEl.setAttribute("data-fx", mouseFx);
+      if (active && !cfMoveBound) {
+        window.addEventListener("pointermove", onCfPointerMove, { capture: true, passive: true });
+        cfMoveBound = true;
+      } else if (!active && cfMoveBound) {
+        window.removeEventListener("pointermove", onCfPointerMove, true);
+        cfMoveBound = false;
       }
       var sel = document.getElementById("mouse-fx-select");
       if (sel && sel.value !== mouseFx) sel.value = mouseFx;
     }
     applyMouseFx();
-
     onEl("mouse-fx-select", "change", function () {
       mouseFx = this.value || "none";
       try { localStorage.setItem(MOUSE_FX_KEY, mouseFx); } catch (err) {}
@@ -3287,37 +3435,28 @@
       var labels = { none: "Стандартный указатель мышки", confirmat: "Эффект мышки: Конфирмат", screwdriver: "Эффект мышки: Отвёртка" };
       showToast(labels[mouseFx] || labels.none);
     });
-
-    window.addEventListener("pointermove", function (e) {
-      if (mouseFx === "none" || !cfCursorEl) return;
-      if (e.pointerType === "touch") { cfCursorEl.classList.remove("visible", "screwing"); return; }
-      cfCursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-      cfCursorEl.classList.add("visible");
-    }, { passive: true });
-
     window.addEventListener("pointerdown", function (e) {
       if (mouseFx === "none" || !cfCursorEl || e.pointerType === "touch") return;
-      cfCursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (cfIsCrosshairMode()) return;
+      if (e.target && e.target.tagName === "SELECT") return;
+      cfDownX = e.clientX; cfDownY = e.clientY;
+      cfSetPos(e.clientX, e.clientY);
       cfCursorEl.classList.add("visible");
       cfHolding = true;
-      cfCursorEl.classList.remove("screwing");
-      void cfCursorEl.offsetWidth;
       cfCursorEl.classList.add("screwing");
       if (cfScrewTimer) clearTimeout(cfScrewTimer);
       cfScrewTimer = setTimeout(function () {
         cfScrewTimer = null;
         if (!cfHolding && cfCursorEl) cfCursorEl.classList.remove("screwing");
-      }, 360);
-    }, { passive: true });
-
-    function stopConfirmatScrew() {
-      cfHolding = false;
-      if (!cfScrewTimer && cfCursorEl) cfCursorEl.classList.remove("screwing");
-    }
-    window.addEventListener("pointerup", stopConfirmatScrew, { passive: true });
-    window.addEventListener("pointercancel", stopConfirmatScrew, { passive: true });
-    document.addEventListener("mouseleave", function () { if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing"); });
-    window.addEventListener("blur", function () { cfHolding = false; if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing"); });
+      }, 220);
+    }, { capture: true, passive: true });
+    window.addEventListener("pointerup", stopCfScrew, { capture: true, passive: true });
+    window.addEventListener("pointercancel", stopCfScrew, { capture: true, passive: true });
+    document.addEventListener("mouseleave", function () { cfHolding = false; if (cfCursorEl) cfCursorEl.classList.remove("visible", "screwing"); });
+    window.addEventListener("blur", function () { stopFxClick(); });
+    // --- КОНЕЦ ЧАСТИ 7 ИЗ 8 (нажмите Enter и вставьте Часть 8) ---
+	// --- НАЧАЛО ЧАСТИ 8 ИЗ 8 ---
     var raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), downPos = { x: 0, y: 0 }, lastTapTime = 0, lastTapPos = { x: 0, y: 0 };
     function clearSelection() { if (selectedMesh) { selectedMesh.material = drawingMode ? drawFillMat : selectedMesh.userData.origMat; selectedMesh = null; requestRender(); } document.getElementById("sel-info").innerHTML = "<span style=\"color:#64748b;\">Кликните по детали · 2× клик по фасаду, купе или ящику — открыть</span>"; document.getElementById("sel-actions").style.display = "none"; }
     function getControlMesh(m) { if (!m) return null; if (m.userData.foldMaster) return getControlMesh(m.userData.foldMaster); if (m.userData.coupeMaster) return m.userData.coupeMaster; if (m.userData.facadeMaster) return m.userData.facadeMaster; if (m.userData.drawerMaster) return m.userData.drawerMaster; if (m.userData.isFacade || m.userData.isInnerDrawerFront) return m; return null; }
@@ -3436,13 +3575,14 @@
     onEl("btn-isolate-blk", "click", function () { if (!selectedMesh || !selectedMesh.userData.blockId) return; var targetBlk = selectedMesh.userData.blockId; resetExplode(true); if (isolatedBlockId === targetBlk) { isolatedBlockId = 0; allMeshes.forEach(function (m) { m.userData.manualHidden = false; }); showToast("Показана вся модель"); } else { isolatedBlockId = targetBlk; allMeshes.forEach(function (m) { m.userData.manualHidden = (m.userData.blockId !== targetBlk); }); showToast("Выделен блок: " + (selectedMesh.userData.blockName || ("#" + targetBlk)) + " — доступна кнопка «Разобрать блок»"); } showSelectedInfo(selectedMesh); updateVisibility(); });
     onEl("btn-show-all", "click", function () { resetExplode(true); isolatedBlockId = 0; allMeshes.forEach(function (m) { m.userData.manualHidden = false; }); if (selectedMesh) showSelectedInfo(selectedMesh); updateVisibility(); });
 
-    function collectCurrentState() {
-      var meshMap = {};
-      allMeshes.forEach(function (m) { var u = m.userData, r = u.rig; meshMap[u.meshIdx] = { h: u.manualHidden ? 1 : 0, f: u.isFacade ? 1 : 0, cp: u.isCoupeDoor ? 1 : 0, bp: u.isBackPanel ? 1 : 0, mode: r ? r.mode : null, outSign: r ? r.outSign : null, open: r ? (r.targetOpen > 0.5 ? 1 : 0) : 0 }; });
-      return { projectName: projectName, matColors: threeMats.map(function (mat) { return mat.userData.hex; }), meshes: meshMap, ui: { hideFacades: hideFacades, hideBackPanel: hideBackPanel, showHoles: showHoles, showHw: showHw, showCuts: showCuts, showEdges: showEdges, showNotes: showNotes, showDims: showDims, showAutoDims: showAutoDims, autoDimCfg: cloneAutoDimCfg(autoDimCfg), drawingMode: drawingMode, drawingDark: drawingDark, isolatedBlockId: isolatedBlockId, bgColor: bgColor, floorStyle: floorStyle, floorAlpha: floorAlpha, floorRot: floorRot, floorColors: { lam_light: floorColors.lam_light, lam_dark: floorColors.lam_dark, tile_light: floorColors.tile_light, tile_dark: floorColors.tile_dark }, lightBright: lightBright, sunPower: sunPower, lightAngle: lightAngle, shadowsEnabled: shadowsEnabled, shadowStr: shadowStr, darkTheme: darkTheme, xrayMode: xrayMode, xrayAlpha: Number(document.getElementById("xray-alpha").value), leftPanelOpen: !document.getElementById("left-panel").classList.contains("collapsed"), panelCollapsed: document.getElementById("sidebar").classList.contains("collapsed") }, cam: { pos: [round2(camera.position.x), round2(camera.position.y), round2(camera.position.z)], target: [round2(controls.target.x), round2(controls.target.y), round2(controls.target.z)] } };
-    }
     function applySavedState(st) {
-      if (!st) return;
+      resetExplode(true);
+      if (!st) {
+        setLeftPanelOpen(false);
+        setRightPanelOpen(false);
+        syncUiButtons();
+        return;
+      }
       if (typeof st.projectName === "string") setProjectName(st.projectName, false);
       if (st.matColors && st.matColors.length) { for (var i = 0; i < st.matColors.length && i < threeMats.length; i++) if (st.matColors[i]) setMaterialHex(threeMats[i], st.matColors[i]); }
       if (st.meshes) {
@@ -3455,12 +3595,12 @@
       if (st.ui) {
         hideFacades = !!st.ui.hideFacades; hideBackPanel = !!st.ui.hideBackPanel; showHoles = (st.ui.showHoles !== false); showHw = (st.ui.showHw !== false); showCuts = (st.ui.showCuts !== false); showEdges = (st.ui.showEdges !== false); showNotes = (st.ui.showNotes !== false); showDims = !!st.ui.showDims; showAutoDims = !!st.ui.showAutoDims; if (showAutoDims) showDims = false;
         autoDimCfg = cloneAutoDimCfg(st.ui.autoDimCfg); drawingMode = !!st.ui.drawingMode; drawingDark = drawingMode && !!st.ui.drawingDark; isolatedBlockId = (typeof st.ui.isolatedBlockId === "number") ? st.ui.isolatedBlockId : 0;
-        if (typeof st.ui.bgColor === "string" && st.ui.bgColor) bgColor = st.ui.bgColor; else if (st.ui.darkTheme) bgColor = "#141820";
-        if (st.ui.floorStyle) floorStyle = st.ui.floorStyle; if (typeof st.ui.floorAlpha === "number") floorAlpha = st.ui.floorAlpha; if (typeof st.ui.floorRot === "number") floorRot = st.ui.floorRot;
-        if (st.ui.floorColors) ["lam_light", "lam_dark", "tile_light", "tile_dark"].forEach(function (fk) { if (st.ui.floorColors[fk]) floorColors[fk] = st.ui.floorColors[fk]; });
-        if (typeof st.ui.lightBright === "number") lightBright = st.ui.lightBright; if (typeof st.ui.sunPower === "number") sunPower = st.ui.sunPower; if (typeof st.ui.lightAngle === "number") lightAngle = st.ui.lightAngle;
-        if (typeof st.ui.shadowsEnabled === "boolean") shadowsEnabled = st.ui.shadowsEnabled; if (typeof st.ui.shadowStr === "number") shadowStr = st.ui.shadowStr;
-        xrayMode = !drawingMode && !!st.ui.xrayMode; if (typeof st.ui.xrayAlpha === "number") document.getElementById("xray-alpha").value = st.ui.xrayAlpha;
+        if (typeof st.ui.bgColor === "string" && st.ui.bgColor) bgColor = st.ui.bgColor; else if (st.ui.darkTheme) bgColor = "#141820"; else bgColor = "#eef1f5";
+        floorStyle = st.ui.floorStyle || "grid"; floorAlpha = (typeof st.ui.floorAlpha === "number") ? st.ui.floorAlpha : 40; floorRot = (typeof st.ui.floorRot === "number") ? st.ui.floorRot : 0;
+        ["lam_light", "lam_dark", "tile_light", "tile_dark"].forEach(function (fk) { floorColors[fk] = (st.ui.floorColors && st.ui.floorColors[fk]) ? st.ui.floorColors[fk] : DEFAULT_FLOOR_COLORS[fk]; });
+        lightBright = (typeof st.ui.lightBright === "number") ? st.ui.lightBright : 100; sunPower = (typeof st.ui.sunPower === "number") ? st.ui.sunPower : 55; lightAngle = (typeof st.ui.lightAngle === "number") ? st.ui.lightAngle : 40;
+        shadowsEnabled = (typeof st.ui.shadowsEnabled === "boolean") ? st.ui.shadowsEnabled : true; shadowStr = (typeof st.ui.shadowStr === "number") ? st.ui.shadowStr : 30;
+        xrayMode = !drawingMode && !!st.ui.xrayMode; document.getElementById("xray-alpha").value = (typeof st.ui.xrayAlpha === "number") ? st.ui.xrayAlpha : 28;
         var isMob = window.innerWidth <= 720;
         setLeftPanelOpen(!isMob && !!st.ui.leftPanelOpen);
         setRightPanelOpen(!isMob && (typeof st.ui.panelCollapsed === "boolean" ? !st.ui.panelCollapsed : false));
@@ -3469,62 +3609,34 @@
       syncUiButtons();
     }
 
-    onEl("btn-save-local", "click", function () { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectCurrentState())); showToast("Изменения сохранены в браузере"); } catch (e) { showToast("Браузер ограничил локальное сохранение — используйте «Сохранить HTML»"); } });
-    onEl("btn-reset-saved", "click", function () { if (!confirm("Сбросить сохранённые в браузере правки и перезагрузить вид?")) return; try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} location.reload(); });
-    onEl("btn-export-html", "click", function () {
-      if (annotMode) setAnnotMode(false); setAdPickMode(null); selectedAutoDimId = null; if (showAutoDims) rebuildAutoDims(); clearSelection();
-      var prevRev = MODEL_DATA.exportRev, prevSaved = MODEL_DATA.savedState, prevProj = MODEL_DATA.projectName;
-      MODEL_DATA.projectName = projectName; MODEL_DATA.savedState = collectCurrentState(); MODEL_DATA.exportRev = "rev_" + Date.now();
-      var clone = document.documentElement.cloneNode(true);
-      var lb = clone.querySelector("#loader-bg"); if (lb) lb.classList.add("hidden");
-      var cw = clone.querySelector("#canvas-wrap"); if (cw) cw.innerHTML = "";
-      var ac = clone.querySelector("#annot-canvas"); if (ac) ac.classList.remove("editing");
-      var ab = clone.querySelector("#annot-bar"); if (ab) ab.classList.remove("show");
-      var ati = clone.querySelector("#annot-text-inp"); if (ati) { ati.value = ""; ati.style.display = "none"; }
-      var eb = clone.querySelector("#explode-box"); if (eb) eb.style.display = "none";
-      var adb = clone.querySelector("#autodim-box"); if (adb) adb.style.display = "none";
-      var apb = clone.querySelector("#ad-pick-banner"); if (apb) apb.classList.remove("show");
-      var et = clone.querySelector("#btn-explode-top"); if (et) et.style.display = "none";
-      var ml = clone.querySelector("#mat-list"); if (ml) { ml.innerHTML = ""; ml.classList.remove("show"); }
-      var bmp = clone.querySelector("#btn-mat-panel"); if (bmp) { bmp.classList.remove("active"); bmp.innerHTML = "Открыть материалы (<span id=\"mat-cnt\">0</span>)"; }
-      var bd = clone.querySelector("body"); if (bd) { bd.classList.remove("dark"); bd.classList.remove("drawing"); bd.classList.remove("drawing-dark"); bd.classList.remove("ad-picking"); bd.classList.remove("fx-confirmat"); }
-      var cf = clone.querySelector("#cf-cursor"); if (cf) { cf.classList.remove("visible"); cf.classList.remove("screwing"); cf.removeAttribute("style"); }
-      var lp = clone.querySelector("#left-panel"); if (lp) lp.classList.add("collapsed");
-      var sb = clone.querySelector("#sidebar"); if (sb) sb.classList.add("collapsed");
-      var btl = clone.querySelector("#btn-toggle-left"); if (btl) btl.classList.remove("active");
-      var btr = clone.querySelector("#btn-toggle-right"); if (btr) btr.classList.remove("active");
-      var bgb = clone.querySelector("#bg-panel-box"); if (bgb) bgb.classList.remove("show");
-      var bgp = clone.querySelector("#btn-bg-panel"); if (bgp) bgp.classList.remove("active");
-      var sa = clone.querySelector("#sel-actions"); if (sa) sa.style.display = "none";
-      var ts = clone.querySelector("#toast"); if (ts) ts.classList.remove("show");
-      var pni = clone.querySelector("#proj-name-inp"); if (pni) { pni.value = projectName || ""; pni.setAttribute("value", projectName || ""); }
-      var md = clone.querySelector("#model-data"); if (md) md.textContent = JSON.stringify(MODEL_DATA).replace(/<\//g, "<\\/");
-      var htmlOut = "<!DOCTYPE html>\n" + clone.outerHTML;
-      MODEL_DATA.exportRev = prevRev; MODEL_DATA.savedState = prevSaved; MODEL_DATA.projectName = prevProj;
-      var blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = String(projectName || MODEL_DATA.title || "3D_model").replace(/[\\/:*?"<>|]/g, "_") + "_edited.html";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500); showToast("Автономный HTML-файл сохранён");
+    onEl("btn-reset-view", "click", function () {
+      if (annotMode) setAnnotMode(false);
+      setAdPickMode(null); selectedAutoDimId = null;
+      resetExplode(true); clearSelection();
+      threeMats.forEach(function (mat) { setMaterialHex(mat, mat.userData.defaultHex); });
+      isolatedBlockId = 0;
+      allMeshes.forEach(function (m) { m.userData.manualHidden = false; });
+      animRigs.forEach(function (r) { r.targetOpen = 0; r.curOpen = 0; applyRigPose(r); });
+      if (MODEL_DATA.savedState) {
+        applySavedState(MODEL_DATA.savedState);
+      } else {
+        setProjectName(MODEL_DATA.projectName || "", false);
+        hideFacades = false; hideBackPanel = false; showHoles = true; showHw = true; showCuts = true; showEdges = true; showNotes = true; showDims = false; showAutoDims = false;
+        autoDimCfg = makeDefaultAutoDimCfg(); drawingMode = false; drawingDark = false; xrayMode = false; bgColor = "#eef1f5";
+        floorStyle = "grid"; floorAlpha = 40; floorRot = 0;
+        ["lam_light", "lam_dark", "tile_light", "tile_dark"].forEach(function (fk) { floorColors[fk] = DEFAULT_FLOOR_COLORS[fk]; });
+        lightBright = 100; sunPower = 55; lightAngle = 40; shadowsEnabled = true; shadowStr = 30;
+        document.getElementById("xray-alpha").value = 28;
+        setView("iso"); syncUiButtons();
+      }
+      requestRender();
+      showToast("Исходный вид восстановлен");
     });
 
-    function copyTextSafe(txt) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () { showToast("Ссылка скопирована в буфер"); }).catch(function () { fallbackCopy(txt); });
-      } else { fallbackCopy(txt); }
-    }
-    function fallbackCopy(txt) {
-      var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      try { document.execCommand("copy"); showToast("Ссылка скопирована"); } catch (e) { showToast("Скопируйте адрес из строки браузера"); }
-      document.body.removeChild(ta);
-    }
-    onEl("btn-copy-page-link", "click", function () { copyTextSafe(window.location.href); });
+    if (MODEL_DATA.savedState) applySavedState(MODEL_DATA.savedState);
+    else { setLeftPanelOpen(false); setRightPanelOpen(false); syncUiButtons(); }
 
-    var initialSaved = MODEL_DATA.savedState || null;
-    try { var rawLs = localStorage.getItem(STORAGE_KEY); if (rawLs) initialSaved = JSON.parse(rawLs); } catch (e) {}
-    if (initialSaved) applySavedState(initialSaved); else syncUiButtons();
-
-    window.addEventListener("resize", function () { baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2)); dragDpr = Math.min(baseDpr, 1.0); setDpr(isInteracting ? dragDpr : baseDpr); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); resizeAnnotCanvas(); requestRender(); });
+    window.addEventListener("resize", function () { baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1.5 : 2)); dragDpr = Math.min(baseDpr, 1.0); setDpr(isInteracting ? dragDpr : baseDpr); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); resizeAnnotCanvas(); requestRender(); });
 
     var lastLoopTime = 0, lastShadowAnimTime = 0;
     function renderLoop(now) {
@@ -3557,126 +3669,10 @@
     }
     markShadowDirty();
   }
-
-  // --- Загрузчик GitHub Gist, встроенных данных и локальных JSON ---
-  var loaderTitle = document.getElementById("loader-title");
-  var loaderMsg = document.getElementById("loader-msg");
-  var loaderSpin = document.getElementById("loader-spinner");
-  var loaderForm = document.getElementById("loader-form");
-  var manualIdInp = document.getElementById("manual-id-inp");
-  var manualFileInp = document.getElementById("manual-file-inp");
-
-  function setLoaderState(title, msg, isErr, showForm) {
-    if (loaderTitle) loaderTitle.textContent = title || "3D Просмотр";
-    if (loaderMsg) { loaderMsg.textContent = msg || ""; loaderMsg.classList.toggle("err-txt", !!isErr); }
-    if (loaderSpin) loaderSpin.style.display = showForm ? "none" : "block";
-    if (loaderForm) loaderForm.classList.toggle("show", !!showForm);
-  }
-
-  function extractGistId(raw) {
-    var s = String(raw || "").trim();
-    if (!s) return "";
-    var mParam = s.match(/[?&#](?:id|gist)=([a-fA-F0-9]{10,64})/);
-    if (mParam) return mParam[1];
-    var mUrl = s.match(/gist\.github\.com\/(?:[^\/]+\/)?([a-fA-F0-9]{10,64})/);
-    if (mUrl) return mUrl[1];
-    var mHex = s.match(/^([a-fA-F0-9]{10,64})$/);
-    return mHex ? mHex[1] : "";
-  }
-
-  function loadFromGist(gistId) {
-    setLoaderState("Загрузка 3D-модели", "Получаем данные проекта с GitHub...", false, false);
-    fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), { headers: { "Accept": "application/vnd.github+json" } })
-      .then(function (resp) {
-        if (!resp.ok) throw new Error(resp.status === 404 ? "Модель не найдена (404). Проверьте правильность ссылки." : ("Ошибка загрузки GitHub (" + resp.status + ")."));
-        return resp.json();
-      })
-      .then(function (gist) {
-        var files = gist && gist.files ? gist.files : null;
-        if (!files) throw new Error("В ссылке нет файла модели.");
-        var target = files["model.json"];
-        if (!target) {
-          var keys = Object.keys(files);
-          for (var i = 0; i < keys.length; i++) {
-            if (keys[i].toLowerCase().slice(-5) === ".json") { target = files[keys[i]]; break; }
-          }
-          if (!target && keys.length > 0) target = files[keys[0]];
-        }
-        if (!target) throw new Error("Не найден JSON-файл 3D-модели.");
-        if ((target.truncated || !target.content) && target.raw_url) {
-          setLoaderState("Загрузка 3D-модели", "Загружаем полную модель с текстурами...", false, false);
-          return fetch(target.raw_url).then(function (r) {
-            if (!r.ok) throw new Error("Не удалось скачать файл модели (" + r.status + ").");
-            return r.text();
-          });
-        }
-        return target.content;
-      })
-      .then(function (jsonText) {
-        var parsed = JSON.parse(jsonText);
-        if (!parsed || (!parsed.meshes && !parsed.hardware && !parsed.holes)) {
-          throw new Error("Файл не содержит данных 3D-модели.");
-        }
-        startViewer(parsed, gistId);
-      })
-      .catch(function (err) {
-        setLoaderState("Не удалось открыть модель", (err && err.message) ? err.message : "Проверьте интернет-соединение и ссылку.", true, true);
-      });
-  }
-
-  var btnOpenId = document.getElementById("btn-open-id");
-  if (btnOpenId) {
-    btnOpenId.addEventListener("click", function () {
-      var id = extractGistId(manualIdInp ? manualIdInp.value : "");
-      if (!id) { setLoaderState("Неверный адрес", "Вставьте корректную ссылку или Gist ID модели.", true, true); return; }
-      try {
-        var url = new URL(window.location.href);
-        url.searchParams.set("id", id);
-        window.history.replaceState(null, "", url.toString());
-      } catch (e) {}
-      loadFromGist(id);
-    });
-  }
-  if (manualIdInp) {
-    manualIdInp.addEventListener("keydown", function (e) { if (e.key === "Enter" && btnOpenId) btnOpenId.click(); });
-  }
-  var btnOpenFile = document.getElementById("btn-open-file");
-  if (btnOpenFile && manualFileInp) {
-    btnOpenFile.addEventListener("click", function () { manualFileInp.click(); });
-    manualFileInp.addEventListener("change", function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var data = JSON.parse(reader.result);
-          startViewer(data, "file_" + f.name);
-        } catch (e) {
-          setLoaderState("Ошибка файла", "Не удалось прочитать JSON-файл 3D-модели.", true, true);
-        }
-      };
-      reader.readAsText(f);
-    });
-  }
-
-  // 1. Проверяем, вшита ли модель прямо в HTML (при скачивании через «Сохранить HTML»)
-  var embeddedEl = document.getElementById("model-data");
-  var embeddedTxt = embeddedEl ? embeddedEl.textContent.trim() : "";
-  if (embeddedTxt && embeddedTxt.charAt(0) === "{") {
-    try {
-      startViewer(JSON.parse(embeddedTxt), "");
-      return;
-    } catch (e) {}
-  }
-
-  // 2. Иначе берём ID из строки адреса (?id=... или #id=...)
-  var params = new URLSearchParams(window.location.search);
-  var urlId = extractGistId(params.get("id") || params.get("gist") || window.location.hash || "");
-  if (urlId) {
-    loadFromGist(urlId);
-  } else {
-    setLoaderState("Онлайн 3D-просмотрщик", "Откройте готовую ссылку с проектом из БАЗИС-Мебельщик или вставьте ID модели ниже.", false, true);
-  }
 })();
 </script>
 </body>
 </html>
+	
+	
+	
