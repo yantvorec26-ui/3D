@@ -581,6 +581,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <!-- КОНЕЦ ЧАСТИ 1 ИЗ 8 (нажмите Enter и вставьте Часть 2) -->
 <script>
+<script>
 // --- НАЧАЛО ЧАСТИ 2 ИЗ 8 ---
 (function () {
   var loaderBox = document.getElementById("loader-box");
@@ -955,6 +956,7 @@
         if (n.indexOf("холод") !== -1 || n.indexOf("мороз") !== -1 || n.indexOf("fridge") !== -1 || n.indexOf("refrigerator") !== -1) { spec.color = "#eceff3"; spec.roughness = 0.42; spec.metalness = 0.04; }
         else if (n.indexOf("вытяж") !== -1 || n.indexOf("духов") !== -1 || n.indexOf("свч") !== -1 || n.indexOf("вароч") !== -1 || n.indexOf("hood") !== -1 || n.indexOf("oven") !== -1) { spec.color = (n.indexOf("бел") !== -1 || n.indexOf("white") !== -1) ? "#f3f4f6" : "#3b414b"; spec.roughness = 0.40; spec.metalness = 0.04; }
         else if (n.indexOf("черн") !== -1 || n.indexOf("чёрн") !== -1 || n.indexOf("black") !== -1) { spec.color = "#2b2f36"; spec.roughness = 0.55; }
+        else if (n.indexOf("компакт") !== -1 || n.indexOf("compact") !== -1) { spec.color = "#242830"; spec.roughness = 0.55; }
         else if (n.indexOf("антрацит") !== -1 || n.indexOf("графит") !== -1) { spec.color = "#434952"; spec.roughness = 0.62; }
         else if (n.indexOf("бетон") !== -1 || n.indexOf("камен") !== -1) { spec.color = "#8e949c"; spec.roughness = 0.8; }
         else if (n.indexOf("мят") !== -1 || n.indexOf("фисташ") !== -1 || n.indexOf("шалфей") !== -1 || n.indexOf("зелен") !== -1 || n.indexOf("зелён") !== -1 || n.indexOf("олив") !== -1) { spec.color = "#8fa998"; }
@@ -995,7 +997,7 @@
       var fitMat = realPair ? createStandardMat(sp, false, realPair.fit) : null;
       var millMat = createMillingMat(sp.color, 0.86, sp);
       var millDeepMat = createMillingMat(sp.color, 0.74, sp);
-      var ud = { id: idx, name: mObj.name, hex: sp.color, defaultHex: sp.color, baseMetalness: sp.metalness, isMirror: !!sp.isMirror, wood: sp.wood, realTexV: realPair ? realPair.v : null, realTexH: realPair ? realPair.h : null, realTexFit: realPair ? realPair.fit : null, appTex: realPair ? (realPair.appTex || null) : null, renderApp: null, baseOpacity: sp.opacity, baseTransparent: sp.transparent, horizMat: hMat, fitMat: fitMat, millMat: millMat, millDeepMat: millDeepMat, colorInput: null };
+      var ud = { id: idx, name: mObj.name, hex: sp.color, defaultHex: sp.color, baseMetalness: sp.metalness, isMirror: !!sp.isMirror, wood: sp.wood, realTexV: realPair ? realPair.v : null, realTexH: realPair ? realPair.h : null, realTexFit: realPair ? realPair.fit : null, appTex: realPair ? (realPair.appTex || null) : null, renderApp: null, baseOpacity: sp.opacity, baseTransparent: sp.transparent, horizMat: hMat, fitMat: fitMat, buttMat: null, millMat: millMat, millDeepMat: millDeepMat, colorInput: null };
       if (realPair && realPair.appTex && realPair.appEntry) {
         ud.renderApp = function (hexVal, isOrigFlag) { renderApplianceCanvas(realPair.appEntry, realPair.appCv, realPair.appTex, hexVal, isOrigFlag); requestRender(); };
         if (realPair.appEntry.ready) ud.renderApp(ud.hex, true);
@@ -1006,6 +1008,16 @@
       if (fitMat) fitMat.userData = ud;
       return vMat;
     });
+
+    function getButtMat(baseMat) {
+      if (!baseMat || !baseMat.userData) return baseMat;
+      if (baseMat.userData.buttMat) return baseMat.userData.buttMat;
+      var src = baseMat.userData.horizMat || baseMat;
+      var bm = new THREE.MeshStandardMaterial({ color: src.color.clone(), map: src.map || null, metalness: src.metalness, roughness: src.roughness, transparent: src.transparent, opacity: src.opacity, depthWrite: src.depthWrite, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+      bm.userData = baseMat.userData;
+      baseMat.userData.buttMat = bm;
+      return bm;
+    }
 
     function setMaterialHex(mat, val) {
       var u = mat.userData;
@@ -1031,13 +1043,14 @@
         if (u.horizMat) { u.horizMat.map = null; u.horizMat.color.set(val); u.horizMat.metalness = nextMetal; u.horizMat.needsUpdate = true; }
         if (u.fitMat) { u.fitMat.map = null; u.fitMat.color.set(val); u.fitMat.metalness = nextMetal; u.fitMat.needsUpdate = true; }
       }
+      if (u.buttMat) { var bSrc = u.horizMat || mat; u.buttMat.map = bSrc.map; u.buttMat.color.copy(bSrc.color); u.buttMat.metalness = nextMetal; u.buttMat.needsUpdate = true; }
       if (u.millMat) { u.millMat.color.set(scaleHex(val, 0.86)); u.millMat.metalness = nextMetal; u.millMat.needsUpdate = true; }
       if (u.millDeepMat) { u.millDeepMat.color.set(scaleHex(val, 0.74)); u.millDeepMat.metalness = nextMetal; u.millDeepMat.needsUpdate = true; }
       if (u.colorInput) u.colorInput.value = val;
       requestRender();
     }
     // --- КОНЕЦ ЧАСТИ 2 ИЗ 8 (нажмите Enter и вставьте Часть 3) ---
-	// --- НАЧАЛО ЧАСТИ 3 ИЗ 8 ---
+// --- НАЧАЛО ЧАСТИ 3 ИЗ 8 ---
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
     var drawFillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
     var drawEdgeVisMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: false, opacity: 1.0, depthTest: true });
@@ -1059,7 +1072,7 @@
     var staticEdgesGroup = new THREE.Group(); rootGroup.add(staticEdgesGroup);
     var staticHiddenEdgesGroup = new THREE.Group(); staticHiddenEdgesGroup.visible = false; rootGroup.add(staticHiddenEdgesGroup);
 
-    var allMeshes = [], meshByDataIdx = {}, dynamicEdges = [], dynamicHiddenEdges = [], allMillPlanes = [], allCutMeshes = [], allHwObjects = [], confirmatHwObjects = [], staticHwByBlock = {}, allHwMeshesForStyle = [], allHwLinesForStyle = [];
+    var allMeshes = [], meshByDataIdx = {}, dynamicEdges = [], dynamicHiddenEdges = [], allMillPlanes = [], allButtMeshes = [], allCutMeshes = [], allHwObjects = [], confirmatHwObjects = [], staticHwByBlock = {}, allHwMeshesForStyle = [], allHwLinesForStyle = [];
 
     function polygonArea(pts) {
       var a = 0;
@@ -1411,6 +1424,33 @@
       mesh.add(millGroup);
     }
 
+    function addPanelButtsVisuals(mesh, item) {
+      if (!item.butts || item.butts.length === 0) return;
+      var z0 = (typeof item.z0 === "number") ? item.z0 : 0;
+      var z1 = z0 + ((typeof item.d === "number" && item.d > 0.1) ? item.d : 16);
+      item.butts.forEach(function (b) {
+        if (!b || !b.s || b.s.length < 4) return;
+        var segs = b.s, pos = [], uvs = [], accLen = 0;
+        for (var i = 0; i + 3 < segs.length; i += 4) {
+          var x1 = segs[i], y1 = segs[i + 1], x2 = segs[i + 2], y2 = segs[i + 3];
+          var segLen = Math.hypot(x2 - x1, y2 - y1);
+          if (segLen < 0.15) continue;
+          var u0 = accLen, u1 = accLen + segLen; accLen = u1;
+          pos.push(x1, y1, z0, x2, y2, z0, x2, y2, z1, x1, y1, z0, x2, y2, z1, x1, y1, z1);
+          uvs.push(u0, z0, u1, z0, u1, z1, u0, z0, u1, z1, u0, z1);
+        }
+        if (pos.length < 9) return;
+        var bGeo = new THREE.BufferGeometry();
+        bGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        bGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        bGeo.computeVertexNormals();
+        var bMat = getButtMat(threeMats[b.m] || threeMats[0]);
+        var bMesh = new THREE.Mesh(bGeo, bMat);
+        bMesh.castShadow = false; bMesh.receiveShadow = true;
+        mesh.add(bMesh); allButtMeshes.push(bMesh);
+      });
+    }
+
     var drawingMode = false, isolatedBlockId = 0, blocksList = MODEL_DATA.blocks || [""], movableHwObjects = [];
 
     function isFillerOrFalsePanelName(name) {
@@ -1436,6 +1476,40 @@
       return ((mxU - mnU) <= 12 && (mxV - mnV) <= 12);
     }
 
+    function buildCleanTriEdges(geo, thresholdDeg) {
+      var pos = geo && geo.attributes && geo.attributes.position;
+      if (!pos || pos.count < 3) return null;
+      var triCnt = Math.floor(pos.count / 3), cosThresh = Math.cos((thresholdDeg || 36) * Math.PI / 180), edgeMap = {};
+      function vKey(x, y, z) { return Math.round(x * 10) + "_" + Math.round(y * 10) + "_" + Math.round(z * 10); }
+      for (var t = 0; t < triCnt; t++) {
+        var i0 = t * 3, i1 = i0 + 1, i2 = i0 + 2;
+        var x0 = pos.getX(i0), y0 = pos.getY(i0), z0 = pos.getZ(i0), x1 = pos.getX(i1), y1 = pos.getY(i1), z1 = pos.getZ(i1), x2 = pos.getX(i2), y2 = pos.getY(i2), z2 = pos.getZ(i2);
+        var e1x = x1 - x0, e1y = y1 - y0, e1z = z1 - z0, e2x = x2 - x0, e2y = y2 - y0, e2z = z2 - z0;
+        var nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x, area2 = Math.hypot(nx, ny, nz);
+        if (area2 < 0.05) continue;
+        nx /= area2; ny /= area2; nz /= area2;
+        var vs = [[x0, y0, z0, vKey(x0, y0, z0)], [x1, y1, z1, vKey(x1, y1, z1)], [x2, y2, z2, vKey(x2, y2, z2)]];
+        for (var e = 0; e < 3; e++) {
+          var va = vs[e], vb = vs[(e + 1) % 3]; if (va[3] === vb[3]) continue;
+          var eLen = Math.hypot(vb[0] - va[0], vb[1] - va[1], vb[2] - va[2]); if (eLen < 0.2) continue;
+          var isSliver = ((area2 / eLen) < 0.8 && eLen > 6);
+          var ek = (va[3] < vb[3]) ? (va[3] + "|" + vb[3]) : (vb[3] + "|" + va[3]);
+          var rec = edgeMap[ek]; if (!rec) { rec = { a: va, b: vb, norms: [], total: 0 }; edgeMap[ek] = rec; }
+          rec.total++; if (!isSliver) rec.norms.push(nx, ny, nz);
+        }
+      }
+      var out = [], keepBoundary = (triCnt <= 24), keys = Object.keys(edgeMap);
+      for (var k = 0; k < keys.length; k++) {
+        var r = edgeMap[keys[k]], n = r.norms, emit = false;
+        if (r.total < 2) emit = keepBoundary && n.length >= 3;
+        else if (n.length >= 6) {
+          for (var a = 0; a < n.length && !emit; a += 3) for (var b = a + 3; b < n.length; b += 3) if (Math.abs(n[a] * n[b] + n[a + 1] * n[b + 1] + n[a + 2] * n[b + 2]) <= cosThresh) { emit = true; break; }
+        }
+        if (emit) out.push(r.a[0], r.a[1], r.a[2], r.b[0], r.b[1], r.b[2]);
+      }
+      return out.length > 0 ? new Float32Array(out) : null;
+    }
+
     (MODEL_DATA.meshes || []).forEach(function (item, dataIdx) {
       var a = item.m, useHoriz = false;
       if (item.td === 1) useHoriz = true;
@@ -1457,9 +1531,14 @@
       var m4 = new THREE.Matrix4();
       m4.set(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
       mesh.applyMatrix4(m4);
-      var edgesGeo = new THREE.EdgesGeometry(geo, 24);
-      var edgePosArr = (edgesGeo.attributes && edgesGeo.attributes.position) ? new Float32Array(edgesGeo.attributes.position.array) : null;
-      edgesGeo.dispose();
+      var edgePosArr = null;
+      if (item.t === "tri" && !item.pnl && !(item.fg > 0)) {
+        edgePosArr = buildCleanTriEdges(geo, 36);
+      } else {
+        var edgesGeo = new THREE.EdgesGeometry(geo, 24);
+        edgePosArr = (edgesGeo.attributes && edgesGeo.attributes.position) ? new Float32Array(edgesGeo.attributes.position.array) : null;
+        edgesGeo.dispose();
+      }
       if (item.cuts && item.cuts.length > 0) {
         var pZ0 = item.z0 || 0, pD = item.d || 16;
         item.cuts.forEach(function (c) {
@@ -1480,6 +1559,7 @@
         });
       }
       if (item.mill && item.mill.length > 0 && baseMat) addFacadeMillingVisuals(mesh, item, baseMat);
+      if (item.butts && item.butts.length > 0) addPanelButtsVisuals(mesh, item);
       var rawN = new THREE.Vector3(a[2], a[6], a[10]); if (rawN.lengthSq() < 1e-6) rawN.set(0, 0, 1); else rawN.normalize();
       var blkId = item.bk || 0;
       mesh.userData = { meshIdx: dataIdx, name: item.n, geomType: item.t, isPanel: !!(item.t === "ext" || item.pnl), matId: item.mat, origMat: mat, basePos: mesh.position.clone(), localCenter: locCtr, edgePosArr: edgePosArr, ownEdge: null, ownHidEdge: null, isFacade: !!item.f && !(!(item.fg > 0) && !(item.cg > 0) && isFillerOrFalsePanelName(item.n)), isDrawerFront: !!item.drw, drawerGroup: item.dg || 0, isInnerDrawer: !!item.idrw, isInnerDrawerFront: !!item.idf, innerNormalFixed: false, isCoupeDoor: !!item.cp, coupeGroup: item.cg || 0, facadeGroup: item.fg || 0, blockId: blkId, blockName: (blkId > 0 && blocksList[blkId]) ? blocksList[blkId] : "", isBackPanel: !!item.bp, cutsCount: item.cuts ? item.cuts.length : 0, millCount: item.mill ? item.mill.length : 0, manualHidden: false, size: item.sz || [0, 0, 0], panelNormal: rawN, attachedBoxMeshes: [], attachedCoupeMeshes: [], attachedFacadeMeshes: [], drawerMaster: null, coupeMaster: null, facadeMaster: null, foldMaster: null, foldSlave: null, rig: null };
@@ -2937,7 +3017,7 @@
     rootGroup.updateMatrixWorld(true);
     document.getElementById("mdl-dims").textContent = Math.round(size.x) + " × " + Math.round(size.y) + " × " + Math.round(size.z) + " мм";
     // --- КОНЕЦ ЧАСТИ 6 ИЗ 8 (нажмите Enter и вставьте Часть 7) ---
-	// --- НАЧАЛО ЧАСТИ 7 ИЗ 8 ---
+// --- НАЧАЛО ЧАСТИ 7 ИЗ 8 ---
     var maxDim = Math.max(size.x, size.y, size.z, 500);
     var gridSize = Math.ceil((maxDim * 2.2) / 500) * 500;
     var grid = new THREE.GridHelper(gridSize, Math.round(gridSize / 100), 0x94a3b8, 0xcbd5e1);
@@ -3281,7 +3361,7 @@
       document.getElementById("hidden-cnt").textContent = hiddenCnt;
       if (showAutoDims) rebuildAutoDims(); updateExplodeUi(); if (xrayMode && !drawingMode) sortTransparentMeshes(); markShadowDirty();
     }
-    function forEachMatVariant(mat, fn) { fn(mat); if (mat.userData) { if (mat.userData.horizMat) fn(mat.userData.horizMat); if (mat.userData.fitMat) fn(mat.userData.fitMat); if (mat.userData.millMat) fn(mat.userData.millMat); if (mat.userData.millDeepMat) fn(mat.userData.millDeepMat); } }
+    function forEachMatVariant(mat, fn) { fn(mat); if (mat.userData) { if (mat.userData.horizMat) fn(mat.userData.horizMat); if (mat.userData.fitMat) fn(mat.userData.fitMat); if (mat.userData.buttMat) fn(mat.userData.buttMat); if (mat.userData.millMat) fn(mat.userData.millMat); if (mat.userData.millDeepMat) fn(mat.userData.millDeepMat); } }
     function applyXray() {
       var alpha = Number(document.getElementById("xray-alpha").value) / 100;
       document.getElementById("xray-val").textContent = Math.round(alpha * 100) + "%";
@@ -3306,6 +3386,7 @@
       }
       allMeshes.forEach(function (m) { m.material = (m === selectedMesh) ? selMat : (drawingMode ? drawFillMat : m.userData.origMat); });
       allMillPlanes.forEach(function (mp) { mp.visible = !drawingMode; });
+      allButtMeshes.forEach(function (bm) { bm.visible = !drawingMode; });
       allHwMeshesForStyle.forEach(function (hm) { hm.material = drawingMode ? drawHwFillMat : hm.userData.origHwMat; });
       allHwLinesForStyle.forEach(function (hl) { hl.material = drawingMode ? drawHwEdgeMat : hwEdgeMat; });
       if (staticEdgeLines) staticEdgeLines.material = drawingMode ? drawEdgeVisMat : edgeMat;
@@ -3453,11 +3534,11 @@
     window.addEventListener("keydown", function (e) { if (annotMode && (e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z" || e.key === "я" || e.key === "Я")) { e.preventDefault(); if (annotItems.length > 0) { annotItems.pop(); redrawAnnotations(); } } else if (annotMode && e.key === "Escape") setAnnotMode(false); else if (adPickMode && e.key === "Escape") setAdPickMode(null); else if (showAutoDims && selectedAutoDimId && (e.key === "Delete" || e.key === "Backspace")) { var ae = document.activeElement; if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) { e.preventDefault(); deleteSelectedAutoDim(); } } });
     resizeAnnotCanvas();
     // --- КОНЕЦ ЧАСТИ 7 ИЗ 8 (нажмите Enter и вставьте Часть 8) ---
-	// --- НАЧАЛО ЧАСТИ 8 ИЗ 8 ---
+// --- НАЧАЛО ЧАСТИ 8 ИЗ 8 ---
     function isOtherMaterial(mat) {
       var n = String((mat && mat.userData && mat.userData.name) || "").toLowerCase();
       if (!n) return true;
-      var alwaysOther = ["пластмасс", "фурнитур", "наполнен", "ролик", "track", "петл", "направл", "крепеж", "крепёж", "конфирмат", "вытяж", "варочн", "духов", "свч", "микроволн", "холод", "мороз", "мойк", "смесит", "посудом", "стирал", "техник", "конфорк", "табло", "диспле", "помещен", "комнат", "потолок", "окно"];
+      var alwaysOther = ["пластмасс", "фурнитур", "наполнен", "ролик", "track", "петл", "направл", "крепеж", "крепёж", "конфирмат", "вытяж", "варочн", "духов", "свч", "микроволн", "холод", "мороз", "мойк", "раковин", "сифон", "выпуск", "смесит", "посудом", "стирал", "техник", "конфорк", "табло", "диспле", "помещен", "комнат", "потолок", "окно"];
       for (var a = 0; a < alwaysOther.length; a++) { if (n.indexOf(alwaysOther[a]) !== -1) return true; }
       var mainKeys = ["лдсп", "дсп", "мдф", "хдф", "лхдф", "двп", "фанер", "шпон", "массив", "пвх", "пленк", "плёнк", "кромк", "столешн", "стенов", "фартук", "стекл", "зеркал", "акрил", "эмал", "hpl", "agt", "fenix", "alvic", "egger", "slotex", "extravert", "lamarty", "kronospan", "cleaf", "софт", "soft", "дуб", "орех", "ясень", "венге", "сосна", "кашемир"];
       for (var i = 0; i < mainKeys.length; i++) { if (n.indexOf(mainKeys[i]) !== -1) return false; }
