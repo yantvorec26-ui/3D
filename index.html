@@ -661,7 +661,7 @@
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0xeef1f5);
 
-    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 10, 50000);
+    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 30, 50000);
     var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     var baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1.5 : 2));
     var dragDpr = Math.min(baseDpr, 1.0);
@@ -979,7 +979,7 @@
     }
 
     function createStandardMat(sp, vertical, realTex) {
-      var params = { color: new THREE.Color(sp.color), metalness: sp.metalness, roughness: sp.roughness, transparent: sp.transparent, opacity: sp.opacity, depthWrite: !sp.transparent, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide };
+      var params = { color: new THREE.Color(sp.color), metalness: sp.metalness, roughness: sp.roughness, transparent: sp.transparent, opacity: sp.opacity, depthWrite: !sp.transparent, polygonOffset: true, polygonOffsetFactor: 0.4, polygonOffsetUnits: 2, side: THREE.DoubleSide };
       if (realTex) { params.map = realTex; params.color = new THREE.Color(0xffffff); }
       else if (sp.wood) { params.map = makeWoodTexture(sp.color, vertical); params.color = new THREE.Color(0xffffff); }
       return new THREE.MeshStandardMaterial(params);
@@ -1013,7 +1013,7 @@
       if (!baseMat || !baseMat.userData) return baseMat;
       if (baseMat.userData.buttMat) return baseMat.userData.buttMat;
       var src = baseMat.userData.horizMat || baseMat;
-      var bm = new THREE.MeshStandardMaterial({ color: src.color.clone(), map: src.map || null, metalness: src.metalness, roughness: src.roughness, transparent: src.transparent, opacity: src.opacity, depthWrite: src.depthWrite, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+      var bm = new THREE.MeshStandardMaterial({ color: src.color.clone(), map: src.map || null, metalness: src.metalness, roughness: src.roughness, transparent: src.transparent, opacity: src.opacity, depthWrite: src.depthWrite, polygonOffset: true, polygonOffsetFactor: 0.1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
       bm.userData = baseMat.userData;
       baseMat.userData.buttMat = bm;
       return bm;
@@ -1063,7 +1063,7 @@
       return new THREE.MeshStandardMaterial({ color: hex, metalness: 0.28, roughness: 0.52, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
     }
     var hwFillMats = { hinge: makeHwMat(0xcbd5e1), hinge_cup: makeHwMat(0xcbd5e1), hinge_arm: makeHwMat(0x94a3b8), hinge_plate: makeHwMat(0x94a3b8), lift: makeHwMat(0x94a3b8), lift_fac: makeHwMat(0xcbd5e1), hanger: makeHwMat(0xe2e8f0), slide: makeHwMat(0xcbd5e1), leg: makeHwMat(0x64748b), confirmat: makeHwMat(0x64748b), fastener: makeHwMat(0x94a3b8), drawer_move: makeHwMat(0xcbd5e1), roller: makeHwMat(0x64748b) };
-    var cutMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.55, metalness: 0.1, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+    var cutMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.55, metalness: 0.1, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -1, side: THREE.DoubleSide });
     var cutEdgeMat = new THREE.LineBasicMaterial({ color: 0x0369a1, transparent: true, opacity: 0.9 });
     var selMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.25, roughness: 0.4, side: THREE.DoubleSide });
 
