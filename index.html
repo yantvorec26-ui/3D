@@ -40,7 +40,7 @@
   body.dark .dims { color: #9aa5b8; }
   .proj-lbl { font-size: 11px; font-weight: 700; color: #64748b; padding-left: 2px; white-space: nowrap; }
   body.dark .proj-lbl { color: #94a3b8; }
-  .proj-inp { border: 1px solid transparent; background: transparent; color: #0f172a; font-size: 13px; font-weight: 700; font-family: inherit; padding: 3px 7px; border-radius: 6px; outline: none; min-width: 150px; max-width: 36vw; user-select: text; -webkit-user-select: text; transition: 0.15s; }
+  .proj-inp { border: 1px solid transparent; background: transparent; color: #0f172a; font-size: 13px; font-weight: 700; font-family: inherit; padding: 3px 7px; border-radius: 6px; outline: none; min-width: 120px; max-width: calc(100vw - 130px); user-select: text; -webkit-user-select: text; transition: 0.15s; }
   .proj-inp::placeholder { color: #94a3b8; font-weight: 500; }
   .proj-inp:hover { border-color: #cbd5e1; background: rgba(248,250,252,0.9); }
   .proj-inp:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
@@ -187,7 +187,7 @@
     .topbar .group:first-child .dims { display: none; }
     .topbar .group:last-child { padding: 3px 9px; gap: 4px; border-radius: 8px; max-width: calc(100vw - 16px); }
     .proj-lbl { font-size: 10px; padding-left: 0; }
-    .proj-inp { font-size: 11px; padding: 2px 5px; min-width: 80px; max-width: calc(100vw - 95px); text-overflow: ellipsis; }
+    .proj-inp { font-size: 11px; padding: 2px 5px; min-width: 80px; max-width: calc(100vw - 82px); text-overflow: ellipsis; }
     .fab-toggle { width: 40px; height: 40px; border-radius: 10px; }
     .fab-toggle svg { width: 22px; height: 22px; }
     #btn-toggle-left { top: auto; bottom: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 8px; }
@@ -2378,16 +2378,16 @@
         var f = buildPanelFrame(rig.mesh), outDir = f.nAxis.clone().multiplyScalar(rig.outSign).normalize(), prOut = projectPoints(f.pts, outDir), cups = getFacadeCupHoles(f);
         var fullBox = new THREE.Box3(), meshBoxes = [];
         rig.meshes.forEach(function (rm) { var pts = baseMeshPts.get(rm) || []; if (pts.length === 0) return; var mb = new THREE.Box3().setFromPoints(pts); for (var i = 0; i < pts.length; i++) fullBox.expandByPoint(pts[i]); mb.expandByScalar(4); meshBoxes.push(mb); });
-        var slaveBox = null, slaveFrame = null, slaveOutDir = null, sMaxOut = 0;
+        var slaveBox = null, slaveFrame = null, slaveOutDir = null, sMinOut = 0, sMaxOut = 0;
         if (rig.foldChild) {
           slaveBox = new THREE.Box3(); rig.foldChild.meshes.forEach(function (sm) { (baseMeshPts.get(sm) || []).forEach(function (pt) { slaveBox.expandByPoint(pt); }); });
           slaveFrame = buildPanelFrame(rig.foldChild.mesh); var sOutSign = (f.center.clone().sub(slaveFrame.center).dot(slaveFrame.nAxis) >= 0) ? 1 : -1;
-          slaveOutDir = slaveFrame.nAxis.clone().multiplyScalar(sOutSign).normalize(); sMaxOut = projectPoints(slaveFrame.pts, slaveOutDir)[1];
+          slaveOutDir = slaveFrame.nAxis.clone().multiplyScalar(sOutSign).normalize(); var sPrOut = projectPoints(slaveFrame.pts, slaveOutDir); sMinOut = sPrOut[0]; sMaxOut = sPrOut[1];
         }
         var drwGrps = {}; rig.meshes.forEach(function (rm) { if (rm.userData.drawerGroup > 0) drwGrps[rm.userData.drawerGroup] = true; });
         if (rig.mesh.userData.linkedDrwGrps) Object.keys(rig.mesh.userData.linkedDrwGrps).forEach(function (dk) { drwGrps[dk] = true; });
         if (rig.mesh.userData.drawerHwPts) rig.mesh.userData.drawerHwPts.forEach(function (pt) { fullBox.expandByPoint(pt); });
-        return { rig: rig, frame: f, outDir: outDir, fMinOut: prOut[0], fMaxOut: prOut[1], cups: cups, fullBox: fullBox, slaveBox: slaveBox, slaveFrame: slaveFrame, slaveOutDir: slaveOutDir, sMaxOut: sMaxOut, meshBoxes: meshBoxes, drwGrps: drwGrps };
+        return { rig: rig, frame: f, outDir: outDir, fMinOut: prOut[0], fMaxOut: prOut[1], cups: cups, fullBox: fullBox, slaveBox: slaveBox, slaveFrame: slaveFrame, slaveOutDir: slaveOutDir, sMinOut: sMinOut, sMaxOut: sMaxOut, meshBoxes: meshBoxes, drwGrps: drwGrps };
       });
       function hwFitsFacadeCupZone(u, ri, maxInward, maxSideOverhang) {
         var f = ri.frame, hOut = projectPoints(u.pts, ri.outDir), hU = projectPoints(u.pts, f.sideAxis), hY = projectPoints(u.pts, UP);
@@ -2398,6 +2398,44 @@
         var ts = [0.35, 0.7, 1.0];
         for (var ti = 0; ti < ts.length; ti++) { var a = ang * ts[ti]; for (var pi = 0; pi < pts.length; pi++) { var rp = rotPtY(pts[pi], pivot, a); if (rp.dot(doorOutDir) > doorFrontOut - 3.5) { var pU = rp.dot(doorFrame.sideAxis); if (pU >= doorFrame.minU - 18 && pU <= doorFrame.maxU + 18) return true; } } }
         return false;
+      }
+	  function isHandleHwName(name) {
+        var n = String(name || "").toLowerCase();
+        if (!n || n.indexOf("без руч") !== -1) return false;
+        if (n.indexOf("ручк") !== -1 || n.indexOf("handle") !== -1 || n.indexOf("knob") !== -1 || n.indexOf("рейлинг") !== -1) return true;
+        return /(^|[^а-яёa-z])скоб(а|ы|у|ой)?([^а-яёa-z]|$)/i.test(n);
+      }
+      function findHandleLeaf(u, isNamed) {
+        var best = null, bestScore = Infinity;
+        function testLeaf(frame, outDir, minOut, maxOut, ownerMesh, pivotGroup, hwList) {
+          var blkId = ownerMesh.userData.blockId || 0;
+          if (!isNamed && u.blockId && blkId && u.blockId !== blkId) return;
+          var hOut = projectPoints(u.pts, outDir), hU = projectPoints(u.pts, frame.sideAxis), hY = projectPoints(u.pts, UP);
+          var cU = u.center.dot(frame.sideAxis), cY = u.center.y;
+          var gapOut = Math.max(0, Math.max(minOut - hOut[1], hOut[0] - maxOut));
+          var gapU = Math.max(0, Math.max(frame.minU - hU[1], hU[0] - frame.maxU));
+          var gapY = Math.max(0, Math.max(frame.minY - hY[1], hY[0] - frame.maxY));
+          var ctrOutU = Math.max(0, Math.max(frame.minU - cU, cU - frame.maxU));
+          var ctrOutY = Math.max(0, Math.max(frame.minY - cY, cY - frame.maxY));
+          if (isNamed) {
+            if (gapOut > 18 || hOut[1] < minOut - 4 || ctrOutU > 25 || ctrOutY > 25 || gapU > 12 || gapY > 12) return;
+          } else {
+            if (hOut[1] <= maxOut + 6 || hOut[0] < minOut - 6 || hOut[0] > maxOut + 8 || ctrOutU > 10 || ctrOutY > 14 || gapU > 4 || gapY > 6) return;
+          }
+          var frontPen = (hOut[1] >= maxOut - 3) ? 0 : 18;
+          var blkPen = (u.blockId && blkId && u.blockId !== blkId) ? 25 : 0;
+          var sc = gapOut * 4 + ctrOutU * 3 + ctrOutY * 3 + gapU * 5 + gapY * 5 + frontPen + blkPen;
+          if (sc < bestScore) { bestScore = sc; best = { ownerMesh: ownerMesh, pivotGroup: pivotGroup, hwList: hwList }; }
+        }
+        for (var i = 0; i < rigInfos.length; i++) {
+          var ri = rigInfos[i];
+          if (ri.rig.mode === "none") continue;
+          testLeaf(ri.frame, ri.outDir, ri.fMinOut, ri.fMaxOut, ri.rig.mesh, ri.rig.pivotGroup, ri.rig.hwObjects);
+          if (ri.rig.foldChild && ri.slaveFrame && ri.slaveOutDir) {
+            testLeaf(ri.slaveFrame, ri.slaveOutDir, ri.sMinOut, ri.sMaxOut, ri.rig.foldChild.mesh, ri.rig.foldChild.pivotGroup, ri.rig.foldChild.hwObjects);
+          }
+        }
+        return best;
       }
       allHwObjects.forEach(function (ho) {
         var u = ho.userData, k = u.hwKind;
@@ -2432,6 +2470,10 @@
           }
         }
         if (!targetRig && u.facadeGroup > 0) { for (var fi = 0; fi < rigInfos.length; fi++) { if (rigInfos[fi].rig.mesh.userData.facadeGroup === u.facadeGroup) { targetRig = rigInfos[fi].rig; break; } } }
+		if (!targetRig && (k === "handle" || isHandleHwName(u.name))) {
+          var hLeaf = findHandleLeaf(u, true);
+          if (hLeaf) { u.ownerMesh = hLeaf.ownerMesh; hLeaf.hwList.push(ho); hLeaf.pivotGroup.attach(ho); return; }
+        }
         if (!targetRig && (k === "hinge_cup" || k === "hinge" || k === "lift_fac")) {
           var maxInw = (k === "hinge_cup") ? 28 : ((k === "lift_fac") ? 32 : 22), maxOver = (k === "hinge_cup") ? 18 : 14;
           if (k === "hinge_cup" || k === "hinge") {
@@ -2463,6 +2505,10 @@
               if (rd2.fullBox.distanceToPoint(u.center) > 15) continue;
               var minMd = Infinity; for (var mbI = 0; mbI < rd2.meshBoxes.length; mbI++) { if (rd2.meshBoxes[mbI].intersectsBox(u.box)) { var md = rd2.meshBoxes[mbI].distanceToPoint(u.center); if (md < minMd) minMd = md; } }
               if (minMd < bestDrwDist) { bestDrwDist = minMd; targetRig = rd2.rig; }
+            }
+            if (!targetRig && k === "fastener") {
+              var hLeaf2 = findHandleLeaf(u, false);
+              if (hLeaf2) { u.ownerMesh = hLeaf2.ownerMesh; hLeaf2.hwList.push(ho); hLeaf2.pivotGroup.attach(ho); return; }
             }
           }
         }
@@ -3115,7 +3161,18 @@
     function onEl(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
 
     var projectName = String(MODEL_DATA.projectName || (MODEL_DATA.savedState && MODEL_DATA.savedState.projectName) || "").trim();
-    function resizeProjInput(inp) { if (!inp) return; inp.style.width = Math.max(16, Math.min(44, (inp.value || inp.placeholder || "").length + 3)) + "ch"; }
+    var _projMeasCtx = null;
+    function resizeProjInput(inp) {
+      if (!inp) return;
+      var txt = inp.value || inp.placeholder || "";
+      if (!_projMeasCtx) { var c = document.createElement("canvas"); _projMeasCtx = c.getContext("2d"); }
+      var cs = window.getComputedStyle ? window.getComputedStyle(inp) : null;
+      _projMeasCtx.font = ((cs && cs.fontWeight) || "700") + " " + ((cs && cs.fontSize) || "13px") + " " + ((cs && cs.fontFamily) || '"Segoe UI", sans-serif');
+      var textW = Math.ceil(_projMeasCtx.measureText(txt).width);
+      var pad = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0)) : 16;
+      var isMob = window.innerWidth <= 720, minW = isMob ? 80 : 120, maxW = Math.max(minW, window.innerWidth - (isMob ? 82 : 130));
+      inp.style.width = Math.max(minW, Math.min(maxW, textW + pad + 14)) + "px";
+    }
     function setProjectName(val, fromInput) {
       projectName = String(val || "").trim();
       var inp = document.getElementById("proj-name-inp"); if (inp) { if (!fromInput) inp.value = projectName; resizeProjInput(inp); }
@@ -3852,7 +3909,7 @@
     if (MODEL_DATA.savedState) applySavedState(MODEL_DATA.savedState);
     else { setLeftPanelOpen(false); setRightPanelOpen(false); syncUiButtons(); }
 
-    window.addEventListener("resize", function () { baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1.5 : 2)); dragDpr = Math.min(baseDpr, 1.0); setDpr(isInteracting ? dragDpr : baseDpr); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); resizeAnnotCanvas(); requestRender(); });
+    window.addEventListener("resize", function () { baseDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1.5 : 2)); dragDpr = Math.min(baseDpr, 1.0); setDpr(isInteracting ? dragDpr : baseDpr); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); resizeAnnotCanvas(); resizeProjInput(projInpEl); requestRender(); });
 
     var lastLoopTime = 0, lastShadowAnimTime = 0;
     function renderLoop(now) {
