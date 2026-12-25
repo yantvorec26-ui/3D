@@ -2588,6 +2588,72 @@
     allMeshes.forEach(function (m) {
       if ((m.userData.isFacade || m.userData.isInnerDrawerFront) && !m.userData.coupeMaster && !m.userData.drawerMaster && !m.userData.facadeMaster && !m.userData.foldMaster) ensureFacadeRig(m);
     });
+	function attachHandleMeshesToRigs() {
+      if (allMeshes.length === 0 || animRigs.length === 0) return;
+      rootGroup.updateMatrixWorld(true);
+      var rigMeshSet = new Set();
+      animRigs.forEach(function (rig) {
+        rig.meshes.forEach(function (rm) { rigMeshSet.add(rm); });
+        if (rig.foldChild) rig.foldChild.meshes.forEach(function (sm) { rigMeshSet.add(sm); });
+      });
+      var leaves = [];
+      animRigs.forEach(function (rig) {
+        if (rig.mode === "none") return;
+        var f = buildPanelFrame(rig.mesh), outDir = f.nAxis.clone().multiplyScalar(rig.outSign).normalize(), prOut = projectPoints(f.pts, outDir);
+        leaves.push({ frame: f, outDir: outDir, minOut: prOut[0], maxOut: prOut[1], ownerMesh: rig.mesh, pivotGroup: rig.pivotGroup, meshes: rig.meshes });
+        if (rig.foldChild) {
+          var sf = buildPanelFrame(rig.foldChild.mesh), sOutSign = (f.center.clone().sub(sf.center).dot(sf.nAxis) >= 0) ? 1 : -1;
+          var sOutDir = sf.nAxis.clone().multiplyScalar(sOutSign).normalize(), sPrOut = projectPoints(sf.pts, sOutDir);
+          leaves.push({ frame: sf, outDir: sOutDir, minOut: sPrOut[0], maxOut: sPrOut[1], ownerMesh: rig.foldChild.mesh, pivotGroup: rig.foldChild.pivotGroup, meshes: rig.foldChild.meshes });
+        }
+      });
+      function isHandleMeshName(name) {
+        var n = String(name || "").toLowerCase();
+        if (!n || n.indexOf("без руч") !== -1) return false;
+        if (n.indexOf("ручк") !== -1 || n.indexOf("handle") !== -1 || n.indexOf("knob") !== -1 || n.indexOf("рейлинг") !== -1) return true;
+        return /(^|[^а-яёa-z])скоб(а|ы|у|ой)?([^а-яёa-z]|$)/i.test(n);
+      }
+      allMeshes.forEach(function (m) {
+        if (rigMeshSet.has(m)) return;
+        var u = m.userData;
+        if (u.isFacade || u.isBackPanel || u.facadeMaster || u.drawerMaster || u.coupeMaster || u.foldMaster) return;
+        var isNamed = isHandleMeshName(u.name);
+        if (!isNamed && u.isPanel) return;
+        var pts = baseMeshPts.get(m) || []; if (pts.length === 0) return;
+        var mBox = new THREE.Box3().setFromPoints(pts), mCtr = new THREE.Vector3(), mSz = new THREE.Vector3();
+        mBox.getCenter(mCtr); mBox.getSize(mSz);
+        if (!isNamed && (Math.max(mSz.x, mSz.y, mSz.z) > 650 || Math.min(mSz.x, mSz.y, mSz.z) > 65)) return;
+        var best = null, bestScore = Infinity;
+        for (var i = 0; i < leaves.length; i++) {
+          var lf = leaves[i], f = lf.frame, blkId = lf.ownerMesh.userData.blockId || 0;
+          if (!isNamed && u.blockId && blkId && u.blockId !== blkId) continue;
+          var hOut = projectPoints(pts, lf.outDir), hU = projectPoints(pts, f.sideAxis), hY = projectPoints(pts, UP);
+          var cU = mCtr.dot(f.sideAxis), cY = mCtr.y;
+          var gapOut = Math.max(0, Math.max(lf.minOut - hOut[1], hOut[0] - lf.maxOut));
+          var gapU = Math.max(0, Math.max(f.minU - hU[1], hU[0] - f.maxU));
+          var gapY = Math.max(0, Math.max(f.minY - hY[1], hY[0] - f.maxY));
+          var ctrOutU = Math.max(0, Math.max(f.minU - cU, cU - f.maxU));
+          var ctrOutY = Math.max(0, Math.max(f.minY - cY, cY - f.maxY));
+          if (isNamed) {
+            if (gapOut > 18 || hOut[1] < lf.minOut - 4 || ctrOutU > 25 || ctrOutY > 25 || gapU > 12 || gapY > 12) continue;
+          } else {
+            if (hOut[1] <= lf.maxOut + 6 || hOut[0] < lf.minOut - 6 || hOut[0] > lf.maxOut + 8 || ctrOutU > 10 || ctrOutY > 14 || gapU > 4 || gapY > 6) continue;
+          }
+          var frontPen = (hOut[1] >= lf.maxOut - 3) ? 0 : 18;
+          var blkPen = (u.blockId && blkId && u.blockId !== blkId) ? 25 : 0;
+          var sc = gapOut * 4 + ctrOutU * 3 + ctrOutY * 3 + gapU * 5 + gapY * 5 + frontPen + blkPen;
+          if (sc < bestScore) { bestScore = sc; best = lf; }
+        }
+        if (best) {
+          attachDynamicEdge(m);
+          u.facadeMaster = best.ownerMesh;
+          if (best.ownerMesh.userData.isFacade) u.isFacade = true;
+          best.meshes.push(m);
+          best.pivotGroup.attach(m);
+        }
+      });
+    }
+    attachHandleMeshesToRigs();
     attachHolesToRigs();
     attachHardwareToRigs();
     batchStaticHardware();
